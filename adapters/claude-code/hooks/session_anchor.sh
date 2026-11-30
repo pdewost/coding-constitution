@@ -66,8 +66,8 @@ PY
 # S2 (PLAN_cold_start v0.3 §2 S2, §11.C D-3): the "=== ... anchor ===" banner is gone, and the L0 line stands
 # alone here (the reasoning-craft and capability pointers are not shipped, R34; it replaces the "Judgment
 # layer beside these facts" echo that used to follow the skill index).
-echo "L0 RATIFIED v1.0: ${ROOT}/PAICodeConstitution-2026.md (14 articles and one amendment)."
-echo "Routing: declare task classes per governance/routing_policy.yaml; machine facts: governance/machine_config.yaml."
+HEAD_OUT="L0 RATIFIED v1.0: ${ROOT}/PAICodeConstitution-2026.md (14 articles and one amendment).
+Routing: declare task classes per governance/routing_policy.yaml; machine facts: governance/machine_config.yaml."
 
 # H4c + H0 (PLAN_hooks_outcome_tamper_loopbound_2026-10-05): governor tamper evidence, and the count
 # of hook exceptions swallowed in the last 24 h. Prints NOTHING when the live hooks match the approved
@@ -134,7 +134,8 @@ if n:
     print(f"HOOK ERRORS (24 h): {n} swallowed hook exception(s) -- see governance/hook_errors.jsonl.")
 PY
 )"
-[ -n "$GOV_OUT" ] && printf '%s\n' "$GOV_OUT"
+[ -n "$GOV_OUT" ] && HEAD_OUT="${HEAD_OUT}
+${GOV_OUT}"
 
 IDX="${ROOT}/_skills/SKILLS_INDEX.md"
 # O_NOFOLLOW + regular-file-only read of the fixed, ROOT-relative skill index, first 40
@@ -157,10 +158,10 @@ except OSError:
 PY
 )"
 if [ -n "$SKILL_IDX_OUT" ]; then
-  echo "--- Skill index (generated; check before building — Art. 7) ---"
-  printf '%s\n' "$SKILL_IDX_OUT"
+  SKILL_IDX_OUT="--- Skill index (generated; check before building — Art. 7) ---
+${SKILL_IDX_OUT}"
 else
-  echo "Skill index not yet generated (plan Phase 4); registry at ${ROOT}/_skills/ — check before building (Art. 7)."
+  SKILL_IDX_OUT="Skill index not yet generated (plan Phase 4); registry at ${ROOT}/_skills/ — check before building (Art. 7)."
 fi
 
 # S6 (PLAN_cold_start v0.3 §10.6, F10): PROJ = the nearest of $PWD and its ancestors that holds a NEOCORTEX/
@@ -225,8 +226,8 @@ PY
 )"
 fi
 if [ -n "$OPEN_WORK_OUT" ]; then
-  echo "--- Open fleet work (governance/OPEN_WORK.md) ---"
-  printf '%s\n' "$OPEN_WORK_OUT"
+  OPEN_WORK_OUT="--- Open fleet work (governance/OPEN_WORK.md) ---
+${OPEN_WORK_OUT}"
 fi
 
 # O_NOFOLLOW regular-file-only read of a PROJECT-controlled NEOCORTEX file (path via env, never
@@ -260,6 +261,7 @@ PY
 # (helper absent, a symlink, a bad interpreter = rc 127, any other rc, no header) prints one loud line carrying the
 # real rc and then today's rendering through _safe_neocortex_cat, unchanged. A partial view is never printed.
 RENDERER="${ROOT}/governance/adapters/claude-code/anchor_render.py"
+NC_OUT=""
 if [ -n "$PROJ" ]; then
   NC="${PROJ}/NEOCORTEX"
   if [ -e "$NC/MANIFEST.json" ] || [ -L "$NC/MANIFEST.json" ] || [ -e "$NC/STATUS.md" ] || [ -L "$NC/STATUS.md" ]; then
@@ -270,14 +272,78 @@ if [ -n "$PROJ" ]; then
     _ok=0
     case "$_rc" in 0|2) case "$_view" in "--- NEOCORTEX/"*) _ok=1 ;; esac ;; esac
     if [ "$_ok" = 1 ]; then
-      printf '%s\n' "$_view"
+      NC_OUT="$_view"
     else
+      NC_OUT="$(
       echo "ANCHOR RENDERER FAILED (rc=${_rc}): today's rendering follows"
       [ -f "$NC/MANIFEST.json" ] && { echo "--- NEOCORTEX/MANIFEST.json ---"; _safe_neocortex_cat "$NC/MANIFEST.json"; }
       [ -f "$NC/STATUS.md" ] && { echo "--- NEOCORTEX/STATUS.md ---"; _safe_neocortex_cat "$NC/STATUS.md"; }
+      )"
     fi
   fi
 elif [ -d "${PWD}/BRAIN" ]; then
-  echo "Legacy BRAIN/ project (not yet migrated): ANTIGRAVITY-2025 conventions apply here; follow this project's CLAUDE.md read order."
+  NC_OUT="Legacy BRAIN/ project (not yet migrated): ANTIGRAVITY-2025 conventions apply here; follow this project's CLAUDE.md read order."
+fi
+
+# OUTPUT BUDGET (founder card 2026-11-30 "Small fix first"): the harness keeps only the first 10,000 characters of a
+# hook's output. Measured 2026-11-29/30: PROJECT-A 24,015 B and governance/ 70,910 B, so their sessions saw the skill
+# table and never their STATUS. Everything above is captured, then printed ONCE in priority order under a 9,500-byte
+# total (bytes >= characters): the header lines (L0, routing, governor) whole, then STATUS (binding state), MANIFEST,
+# the open fleet work, the skill index. A section that does not fit is cut at a line boundary and ends with one line
+# saying how many bytes were cut and which file to read. Checkable: test_session_anchor_budget.py.
+ANCHOR_CAP=9500
+_A_HEAD="$HEAD_OUT" _A_NC="$NC_OUT" _A_OW="$OPEN_WORK_OUT" _A_SK="$SKILL_IDX_OUT" _A_PROJ="$PROJ" _A_ROOT="$ROOT" \
+_A_CAP="$ANCHOR_CAP" "$PY_BIN" - <<'PY'
+import os, sys
+sys.path[:] = [p for p in sys.path if p not in ("", ".")]
+E = os.environ
+CAP = int(E["_A_CAP"])
+nc, proj, root = E.get("_A_NC", ""), E.get("_A_PROJ", ""), E.get("_A_ROOT", "")
+cut = nc.find("--- NEOCORTEX/STATUS.md")
+if cut < 0:
+    status, manifest = "", nc
+else:
+    status, manifest = nc[cut:], nc[:cut]
+    pre = manifest.find("--- NEOCORTEX/MANIFEST.json")
+    if pre > 0:                                   # a loud line before the views (renderer failure) leads the STATUS part
+        status, manifest = manifest[:pre] + status, manifest[pre:]
+ncdir = os.path.join(proj, "NEOCORTEX") if proj else ""
+sections = [                                      # (text, own cap or None, file to read when cut)
+    (E.get("_A_HEAD", ""), None, ""),
+    (status, 4500, os.path.join(ncdir, "STATUS.md") if ncdir else ""),
+    (manifest, 1600, os.path.join(ncdir, "MANIFEST.json") if ncdir else ""),
+    (E.get("_A_OW", ""), 2000, os.path.join(root, "governance", "OPEN_WORK.md")),
+    (E.get("_A_SK", ""), None, os.path.join(root, "_skills", "SKILLS_INDEX.md")),
+]
+out, used = [], 0
+for text, own, path in sections:
+    text = text.strip("\n")
+    if not text:
+        continue
+    data = (text + "\n").encode("utf-8")
+    room = CAP - used
+    if own is not None:
+        room = min(room, own)
+    if len(data) <= room:
+        out.append(data); used += len(data)
+        continue
+    note_fmt = "… %d more bytes cut at the session-anchor cap (" + str(CAP) + " B): read " + path + "\n"
+    keep, size = [], 0
+    lines = data.splitlines(keepends=True)
+    budget = room - len((note_fmt % len(data)).encode("utf-8"))
+    for ln in lines:
+        if size + len(ln) > budget:
+            break
+        keep.append(ln); size += len(ln)
+    if budget < 0:
+        continue
+    chunk = b"".join(keep) + (note_fmt % (len(data) - size)).encode("utf-8")
+    out.append(chunk); used += len(chunk)
+sys.stdout.buffer.write(b"".join(out))
+PY
+_b_rc=$?
+if [ "$_b_rc" != 0 ]; then
+  echo "ANCHOR BUDGET FAILED (rc=${_b_rc}): unbounded output follows, cut at ${ANCHOR_CAP} bytes"
+  printf '%s\n%s\n%s\n%s\n%s\n' "$HEAD_OUT" "$NC_OUT" "$OPEN_WORK_OUT" "$SKILL_IDX_OUT" | head -c "$ANCHOR_CAP"
 fi
 exit 0

@@ -486,6 +486,12 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   when a workspace has them. Handoff check (`handoff_resolve.py check`): every State-at-close bullet carries the time it was
   read; a new `role-status` command says whether a role is held; OK is refused while a top-level `NEOCORTEX/*.md` has no
   MANIFEST row.
+- **Release v0.15.1** (2026-11-30): the ANCHOR hook's output stays under 9,500 bytes. Claude Code keeps only the first
+  10,000 characters of a hook's output; in a large workspace the anchor printed the skill index first and ran past that
+  limit, so the session never saw its project's STATUS. `session_anchor.sh` now prints the header lines, then STATUS, the
+  MANIFEST, the open fleet work and the skill index, in that order, under one byte budget; a section that does not fit is
+  cut at a line boundary and ends with one line naming the file to read. New test:
+  `adapters/claude-code/hooks/test_session_anchor_budget.py`. No verify_gate change.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.
