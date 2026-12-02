@@ -472,7 +472,7 @@ def test_check_file_state_at_close_read_time(ws):
     assert hr.check_file(str(done), now=later) == []                        # DONE handoffs: sections not required
 
 
-# --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 P2a + D-5) ------------------------------------------------
+# --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped) P2a + D-5) ------------------------------------------------
 # One fixture per numbered rule; JOURNAL lines use the shapes found in the live governance JOURNAL (2026-11-19).
 
 def journal(nc, lines, name="JOURNAL.md", sub=None):
@@ -608,6 +608,35 @@ def test_rs_rule7_held_each_real_shape(ws, shape):
     journal(nc, [took("Governance 26 oct - 2", S1, shape)])
     r = rs(ws)
     assert (r["state"], r["rule"], r["title"]) == ("HELD", 7, "Governance 26 oct - 2")
+
+
+# The charter §7.4 form
+# `<title> [<id>]: TAKEN OVER governance from <handoff>` must read HELD with and without a leading stamp. Before the fix the
+# first " - " inside the title ("2 dec - 5") was taken as the writer dash and the writer read "5".
+CHARTER_FORMS = [
+    "- Governance 26 oct - 2 [s-0001]: TAKEN OVER governance from %s.md",
+    "- 2026-10-26 21:00:05 Governance 26 oct - 2 [s-0001]: TAKEN OVER governance from %s.md",
+    "- 2026-10-26 21:00 CET Governance 26 oct - 2 [s-0001]: TAKEN OVER governance from %s.md",
+]
+
+
+@pytest.mark.parametrize("form", CHARTER_FORMS)
+def test_rs_rule7_held_charter_74_form(ws, form):
+    nc = ws / "governance" / "NEOCORTEX"
+    handoff(nc, "governance", "2026-10-26_1200")
+    assert (nc / (S1 + ".md")).exists()                                   # fixture present: the check can fail
+    journal(nc, [form % S1])
+    assert hr._writer(form % S1) == "Governance 26 oct - 2"
+    r = rs(ws)
+    assert (r["state"], r["rule"], r["title"]) == ("HELD", 7, "Governance 26 oct - 2")
+
+
+def test_rs_charter_form_mention_is_not_an_event(ws):
+    """The new form reads the writer only; a mention under it stays a non-event (rule 8)."""
+    nc = ws / "governance" / "NEOCORTEX"
+    handoff(nc, "governance", "2026-10-26_1200")
+    journal(nc, ["- 2026-10-26 21:00 Governance 26 oct - 2 [local_x]: the successor will say TAKEN OVER of %s.md" % S1])
+    assert rs(ws)["state"] == "OPEN"
 
 
 def test_rs_rule7_d5_newer_draft_with_takeover_is_held_with_note(ws):
@@ -765,7 +794,7 @@ def test_rs_n1_lines_are_not_takeovers(ws, body):
     '- 10:54 CET [0ee20c] **TAKEN OVER governance** by "Governance 26 oct" [0ee20c] (Claude Opus 5.5) on the founder\'s '
     '`cold start governance`; handoff %s.md sha256 4edcb679',
     '- 20:46 CET TAKEN OVER: "Governance 26 oct" [7ce696] (Claude Opus 5.5) resumes the role from %s.md; no newer DRAFT.',
-    "- 18:40 — TAKEN OVER governance: 'Governance 26 oct' [local_edca0c6c] (Claude Opus 5.5, medium) resumed %s.md (n",
+    "- 18:40 — TAKEN OVER governance: 'Governance 26 oct' [s-0001] (Claude Opus 5.5, medium) resumed %s.md (n",
     "- 2026-11-18 12:17 CET — Governance 26 oct [cold start, Opus 5.5 @ medium]: took over from Governance 25 oct - 2 (%s.md). P",
     "- 2026-11-18 23:59 CET — Governance 26 oct [local_x]: COLD START. Handoff %s.md (sha 97226175…) resumed.",
     '- 2026-10-27 14:05 EDT **COLD START "Governance 26 oct" [5bd578]** from %s.md (resolver: role governance)',

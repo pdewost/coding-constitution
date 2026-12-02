@@ -225,6 +225,22 @@ a project:
 The dividing line is simply: does your root need a project-discovery step, or is the root
 itself the only project? Nothing else about the hooks, permissions, or policies changes.
 
+## Two kinds of session
+
+A workspace with several lines of work can run one coordinating session, **Governance**, beside its operational sessions
+(one per line of work, chained by handoff). No session drafts, validates and grants itself the same thing: Governance lands
+protected files on the owner's approval, allocates reviews and budget, and grants exclusive slots on shared resources; it
+drafts rules and the owner rules. The model is described in `spec/GOVERNANCE_ROLE.md` (a descriptive reference design, L4)
+and comes with a charter template, `governance/GOVERNANCE_CHARTER.example.md`. To adopt it:
+
+1. give `governance/` its state: `neocortex_manifest.py --init <workspace>/governance` (step 3 of `bootstrap.sh`'s next steps);
+2. copy the template to `governance/GOVERNANCE_CHARTER.md` in your workspace and fill it in;
+3. run `hook_support.py --check`, then `hook_support.py --write-approved` (it re-approves every governed file): the tamper
+   check then watches the charter. A duties list, `GOVERNANCE_DUTIES.md`, is optional.
+
+Two-source rule (added by this spec): before saying who holds a role, read both `handoff_resolve.py role-status <role>` and
+the harness's live session list; when they disagree, that is record lag, and the owner decides before another holder starts.
+
 ---
 
 ## The five layers
@@ -235,7 +251,7 @@ itself the only project? Nothing else about the hooks, permissions, or policies 
 | **L1 — Enforcement** | hooks, permissions, tests, CI | machine-executed; per-harness adapters in `adapters/` |
 | **L2 — Procedures** | the `_skills/` registry | skills, loaded on demand |
 | **L3 — Project state** | a `NEOCORTEX/` per project | per `spec/NEOCORTEX_SPEC.md` |
-| **L4 — Reference data** | routing policy, machine facts, specs | data files + specs |
+| **L4 — Reference data** | routing policy, machine facts, specs (incl. the Governance role, `spec/GOVERNANCE_ROLE.md`) | data files + specs |
 
 L3 (**NEOCORTEX**) keeps every project *cold-startable*: a bounded `MANIFEST.json`
 + `STATUS.md` + `JOURNAL.md` that a fresh agent session reads to know where it is,
@@ -403,11 +419,13 @@ ANTIGRAVITY.md                  # superseded stub; the 2025 text (ANTIGRAVITY-20
 spec/
   POLICY_CORE.md                # L1 — the enforcement policies (harness-neutral)
   NEOCORTEX_SPEC.md             # L3 — the cold-startable project-state model
+  GOVERNANCE_ROLE.md            # L4 — the Governance / operational-session model (descriptive)
 adapters/
   claude-code/                  # L1 adapter: hooks/ + installer + validator + self-test
                                 #   + handoff_resolve.py (cold start) + anchor_render.py (session anchor)
   antigravity/                  # AGENTS.md template for the Google Antigravity harness
 governance/scripts/             # continuity sweep, closeout lint, task-class lint
+governance/GOVERNANCE_CHARTER.example.md   # L4 — charter template for the Governance role
 routing_policy.example.yaml     # L4 — task-class structure + hard rules (bind your models)
 machine_config.example.yaml     # L4 — machine-specific facts template (fill in your values)
 _skills/
@@ -492,6 +510,16 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   MANIFEST, the open fleet work and the skill index, in that order, under one byte budget; a section that does not fit is
   cut at a line boundary and ends with one line naming the file to read. New test:
   `adapters/claude-code/hooks/test_session_anchor_budget.py`. No verify_gate change.
+- **Release v0.16.0** (2026-12-02): the Governance role is documented. New `spec/GOVERNANCE_ROLE.md` describes one
+  coordinating session beside the operational ones (powers, limits, holders, vacancy, start, honest limit), with a new
+  two-source rule: who holds a role is read from both `role-status` and the live session list. New
+  `governance/GOVERNANCE_CHARTER.example.md` is a charter template; `bootstrap.sh` names it in its next steps. The
+  resolver now reads the charter's takeover line, `<title> [<id>]: TAKEN OVER <role> from <handoff | none>`, with or without
+  a leading date-time stamp (before, a title such as "Governance 2 dec - 5" was read as the writer "5"; 4 new tests in
+  `test_handoff_resolve.py`). Its not-HELD message now points at the template and the spec instead of a file the kit did
+  not ship, and three private record names, cited at seven places in shipped scripts, are marked "(private, not shipped)".
+  Decision citations and real session ids left in the resolver fix's comments and test fixtures are removed. No change in hook or
+  verify_gate behaviour.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.

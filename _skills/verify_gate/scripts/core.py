@@ -1,6 +1,6 @@
 """verify_gate.core — the heart of the VERIFY-GATE (harness- & coder-neutral, stdlib only).
 
-CONVERGED DESIGN (after 3 §3 review rounds; see governance/PLAN_verify_gate_and_ux_verify_2026-06-20.md):
+CONVERGED DESIGN (after 3 §3 review rounds; see governance/PLAN_verify_gate_and_ux_verify_2026-06-20.md (private, not shipped)):
 
   A single in-context agent cannot mechanically verify itself. Every self-written control
   recurses to a field the policed party writes. So the trust anchor MUST be EXTERNAL to the

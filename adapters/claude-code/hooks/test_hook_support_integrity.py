@@ -98,7 +98,7 @@ def test_settings_change_is_reported(ws):
 
 @pytest.mark.parametrize("name", ["GOVERNANCE_CHARTER.md", "GOVERNANCE_DUTIES.md"])
 def test_governance_charter_files_are_governed(ws, name):
-    """P1b (PLAN_governance_charter_and_genesis_2026-11-19, D-2): the charter and duties files are H4c single files.
+    """P1b (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped), D-2): the charter and duties files are H4c single files.
     Approved -> clean; edited -> reported by --check and the stop gate; deleted -> approved but MISSING."""
     f = ws / "governance" / name
     f.write_text("Status: ACTIVE v1.0\n# charter\n")

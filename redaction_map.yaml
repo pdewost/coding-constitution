@@ -301,6 +301,33 @@ redactions:
     replacement: "the same, backticked and followed by '(private, not shipped)', as R40 does"
     why: "R40 matches only backticked names. Code comments that cite records this way are covered by the README's
           provenance sentence; test fixtures use such names as data and are not rewritten. (2026-10-29)"
+  # --- v0.16.0 (2026-12-02): the Governance role spec. spec/GOVERNANCE_ROLE.md and governance/GOVERNANCE_CHARTER.example.md
+  # are new allowlisted files, written generic at the source: no rule touches them (the extraction test checks they ship
+  # byte-identical).
+  - id: R48a
+    pattern: "the resolver's not-HELD message, which named the author's own charter file"
+    replacement: "the same message, pointing at the shipped charter template and spec/GOVERNANCE_ROLE.md"
+    why: "The message named a file the kit does not ship; an adopter creates it from the template. (2026-12-02)"
+  - id: R48b
+    pattern: "a dated private record name cited without a mark in the resolver, hook_support.py and their tests (5 sites)"
+    replacement: "the same name followed by '(private, not shipped)'"
+    why: "R40 matches only backticked names. Marked in place, as R45b does. (2026-12-02)"
+  - id: R48c
+    pattern: "two dated private record paths under governance/ in two script docstrings"
+    replacement: "the same paths followed by '(private, not shipped)'"
+    why: "Same class as R48b; the paths are cited, not shipped. (2026-12-02)"
+  - id: R49a
+    pattern: "a decision-card citation in a resolver comment"
+    replacement: "the comment without it"
+    why: "Private provenance; the rule text stays. (2026-12-02)"
+  - id: R49b
+    pattern: "a decision-card citation, a session title and a log time in one test comment"
+    replacement: "the comment without them"
+    why: "Same class as R49a. (2026-12-02)"
+  - id: R49c
+    pattern: "a real session id in a test fixture (4 sites)"
+    replacement: "a neutral token, [s-0001]"
+    why: "The tests read the title, not the id. (2026-12-02)"
 
 # Deliberate, reviewed hits that the §4 gate is configured to allow. Anything not
 # listed in publish_scan.py's EXCEPTIONS fails the gate.

@@ -165,6 +165,10 @@ echo "  3. give each project its state first:  $(q "$PY") $(q "$KIT/neocortex_ma
 echo "  4. $(q "$PY") $(q "$KIT/install_adapters.py") --root $(q "$WORKSPACE")            # DRY RUN"
 echo "     $(q "$PY") $(q "$KIT/install_adapters.py") --root $(q "$WORKSPACE") --apply    # arm the projects"
 echo "  5. $(q "$PY") $(q "$KIT/verify_fires.py") --root $(q "$WORKSPACE")                # SessionStart heartbeat: PROVEN vs PENDING"
+echo "  6. if you run a Governance role (the kit's spec/GOVERNANCE_ROLE.md): copy the charter template, fill it in, then re-approve:"
+echo "     cp $(q "$REPO/governance/GOVERNANCE_CHARTER.example.md") $(q "$WORKSPACE/governance/GOVERNANCE_CHARTER.md")"
+echo "     $(q "$PY") $(q "$DEST/hooks/hook_support.py") --check"
+echo "     $(q "$PY") $(q "$DEST/hooks/hook_support.py") --write-approved"
 echo
 echo "Or export it once:  export GOVERNANCE_WORKSPACE=$(q "$WORKSPACE")"
 echo

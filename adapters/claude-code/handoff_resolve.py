@@ -18,7 +18,7 @@ CHOOSE (several), NONE, CLOSED or NOT-FOUND. It never writes a file.
                                        print the path to write and the `Supersedes:` line to copy: rc 0 · rc 1 refused (typo guard,
                                        same-minute file) · rc 2 not a NEOCORTEX project · rc 64 bad role slug
   role-status <role> [--cwd <dir>] [--root <dir>] [--project <dir>]
-                                       what the record says about a role (PLAN_governance_charter_and_genesis_2026-11-19 P2a + D-5):
+                                       what the record says about a role (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped) P2a + D-5):
                                        UNKNOWN · CONFLICT · VACANT · HELD · UNRESOLVED · CLOSED · OPEN, first match wins, with the
                                        evidence used. rc 0 decided · rc 1 failed · rc 2 not a NEOCORTEX project · rc 64 usage
 
@@ -696,7 +696,7 @@ def make_name(role, cwd, root, project=None, new_role=False, now=None):
     return path, (same[0].name if same else "none")
 
 
-# --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 P2a, amendment D-5) ----------------------------------------
+# --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped) P2a, amendment D-5) ----------------------------------------
 # Authority comes from recorded events (handoff -> TAKEN OVER), activity is advisory. A takeover event is a JOURNAL line with
 # TAKEN OVER, COLD START or "took over" that names one of the role's conforming handoffs (or "TAKEN OVER <role> from none" for a
 # first holder); "TAKEN OVER received/sent" lines relay another session's takeover and are skipped. Its title is the writer field.
@@ -758,6 +758,10 @@ ENTRY_RE = re.compile(r"^(?:[-*]|#{1,4})\s|^\d{1,4}[-:]\d")             # JOURNA
 # a quoted title right after the keyword ("TAKEN OVER by "X"", "TAKEN OVER governance: 'X'", "COLD START "X""), never after "from"
 BY_RE = re.compile(r"(?:TAKEN OVER|COLD START)(?:(?!from)[^\"“'\n]){0,25}[\"“']([^\"”'\n]{1,80})[\"”']")
 DASH_RE = re.compile(r"\s[—–-]{1,2}\s")
+# Charter §7.4 form: `<title> [<id>]: TAKEN OVER ...`, with or without a leading
+# stamp. Read before DASH_RE, whose first " - " would otherwise fall inside the title ("2 dec - 5" -> writer "5").
+CHARTER_RE = re.compile(r"^[-*]\s+(?:\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?(?:\s*(?:CET|CEST|UTC|Z))?\s+)?"
+                        r"(?P<w>[^\s\[\]:—–][^\[\]:—–]{0,79}?)\s*\[[^\[\]\s]{1,64}\]\s*:\s*$")
 NOTE_DRAFT = "draft present; a cold-start successor still stops and asks (PROTOCOL 99-102)"
 
 
@@ -768,6 +772,9 @@ def _writer(line):
         return _clean(m.group(1), 80)
     k = TAKE_RE.search(line)
     head = line[:k.start()] if k else line
+    c = CHARTER_RE.match(head)
+    if c:
+        return _clean(c.group("w").strip(), 80)
     d = DASH_RE.search(head)
     if not d:
         return None
@@ -982,7 +989,7 @@ def render_status(r, root):
     out = [head, "project: %s/  (rule %d)" % (_label(r["project"], root), r["rule"])]
     out += ["- " + _clean(n, 240) for n in r["notes"]]
     if r["state"] != "HELD":
-        out.append("A duty of role %s while it is not HELD: ask the founder (governance/GOVERNANCE_CHARTER.md §6)." % r["role"])
+        out.append("A duty of role %s while it is not HELD: ask the founder (your charter: copy the kit's governance/GOVERNANCE_CHARTER.example.md to governance/GOVERNANCE_CHARTER.md, §6; the role: the kit's spec/GOVERNANCE_ROLE.md)." % r["role"])
     return "\n".join(out)
 
 

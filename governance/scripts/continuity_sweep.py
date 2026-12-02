@@ -3,7 +3,7 @@
 governance/scripts/continuity_sweep.py — mechanical end-of-sprint continuity +
 staleness sweep across every NEOCORTEX in the workspace.
 
-Source of requirements: governance/AUDIT_gate_effectiveness_2026-07-27.md §5 (P5)
+Source of requirements: governance/AUDIT_gate_effectiveness_2026-07-27.md (private, not shipped) §5 (P5)
 and REFLECTION_operator_failure_modes_2026-07-27.md §6 (classes 1-3, 5).
 
 Invocation (manual, or from a sprint_closeout pass — this script does NOT

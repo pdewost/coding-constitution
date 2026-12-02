@@ -4,7 +4,8 @@
 Runs on the extracted public tree, where it ships as `adapters/claude-code/test_public_claims.py` (the author's
 extraction script and this file's source are private, not shipped). The tree root is two
 folders up from this file there, or `PUBLIC_TREE` when set (to run it from the private workspace against a clone).
-A root that is not a published tree (no `DECLARATION.md` or no `adapters/claude-code/`) skips the module.
+A root that is not a published tree (no `DECLARATION.md` or no `adapters/claude-code/`) skips the module, or fails it
+when PUBLIC_TREE_REQUIRED=1 is set (use that whenever a run is meant to check a tree).
 
 FS-3 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30, claim (iii)): no shipped `.py` may import
 `_skills.<name>` for a `<name>` absent from the shipped `_skills/` unless the import sits in a `try` whose handler
@@ -14,7 +15,7 @@ hook may name `_skills/<name>/` for such a `<name>` that the sentence omits. Evi
 
 Run (in the published tree):
     python3.12 -m pytest adapters/claude-code/test_public_claims.py -q -p no:cacheprovider
-(from elsewhere, set PUBLIC_TREE=<the clone> and give this file's path)
+(from elsewhere, set PUBLIC_TREE=<the clone> PUBLIC_TREE_REQUIRED=1 and give this file's path)
 """
 import ast
 import os
@@ -26,6 +27,10 @@ import pytest
 
 ROOT = Path(os.environ.get("PUBLIC_TREE") or Path(__file__).resolve().parents[2])
 if not ((ROOT / "DECLARATION.md").is_file() and (ROOT / "adapters" / "claude-code").is_dir()):
+    # v0.16.0 (D4): a skip exits 0, so a run meant to check a tree could pass without checking anything. With
+    # PUBLIC_TREE_REQUIRED=1 a missing tree FAILS instead.
+    if os.environ.get("PUBLIC_TREE_REQUIRED") == "1":
+        pytest.fail(f"PUBLIC_TREE_REQUIRED=1 but not a published tree: {ROOT}", pytrace=False)
     pytest.skip(f"not a published tree: {ROOT} (set PUBLIC_TREE)", allow_module_level=True)
 
 _SKIP_PARTS = {".git", "__pycache__"}
@@ -387,3 +392,71 @@ def test_batch_the_status_list_names_release_v0140():
     gone = _missing(_block("- **Release v0.14.0**"), ("receipt v2", "re-issue", "verify_gate 0.4.0", "54",
                                                       "TRANSCRIPT READ INCOMPLETE", "--init"))
     assert not gone, f"v0.14.0 bullet does not name what changed: {gone}"
+
+
+# v0.16.0 (2026-12-02): the Governance role spec. The README section, the layout lines, the L4 row and the release bullet
+# (PLAN_publish_governance_role_spec_v0.4_2026-12-02 (private, not shipped) D4, G3, G5).
+_GOV_FILES = ("spec/GOVERNANCE_ROLE.md", "governance/GOVERNANCE_CHARTER.example.md")
+_TWO_SOURCE = ("role-status", "live session list", "record lag", "added by this spec")
+
+
+def _section_exact(text: str, heading: str) -> str:
+    """The lines under `## <heading>` (exact title, not a prefix), up to the next `## ` heading outside a code fence."""
+    out, take, fence, found = [], False, False, 0
+    for ln in text.splitlines():
+        if ln.startswith("```"):
+            fence = not fence
+        if not fence and ln.startswith("## "):
+            if take:
+                break
+            take = ln[3:] == heading
+            found += take
+            continue
+        if take:
+            out.append(ln)
+    assert found == 1, f"expected one `## {heading}` heading, found {found}"
+    return "\n".join(out)
+
+
+def _readme_section_raw(heading: str) -> str:
+    return _section_exact(_readme(), heading)
+
+
+def test_v0160_section_reader_controls():
+    text = "## A (old)\nno\n## A\nyes\n```\n## not a heading\n```\nstill\n## B\nz\n"
+    assert _section_exact(text, "A") == "yes\n```\n## not a heading\n```\nstill"
+    with pytest.raises(AssertionError):
+        _section_exact(text, "C")
+
+
+def test_v0160_two_kinds_of_session_section():
+    sec = _readme_section_raw("Two kinds of session")
+    lines = [l for l in sec.splitlines() if l.strip() and l.strip() != "---"]
+    assert 3 <= len(lines) <= 25, len(lines)
+    for f in _GOV_FILES:
+        assert f"`{f}`" in sec, f
+        assert (ROOT / f).is_file(), f
+    flat = " ".join(sec.split())
+    missing = [s for s in _TWO_SOURCE if s not in flat]
+    assert not missing, missing
+    assert "they are not shipped" not in sec
+
+
+def test_v0160_layout_l4_row_and_release_bullet():
+    layout = _readme_section_raw("Repository layout")
+    assert "  GOVERNANCE_ROLE.md" in layout and "governance/GOVERNANCE_CHARTER.example.md" in layout
+    l4 = [l for l in _readme().splitlines() if l.startswith("| **L4")]
+    assert len(l4) == 1 and "spec/GOVERNANCE_ROLE.md" in l4[0], l4
+    status = _readme_section("Status & maturity")
+    assert status.count("- **Release v0.16.0**") == 1
+    assert status.index("- **Release v0.16.0**") > status.index("- **Release v0.15.1**")
+
+
+def test_v0160_the_spec_carries_the_two_source_rule_under_vacancy():
+    spec = ROOT / "spec" / "GOVERNANCE_ROLE.md"
+    assert spec.is_file()
+    m = re.search(r"^## Vacancy\n(.*?)(?=^## |\Z)", spec.read_text(encoding="utf-8"), re.S | re.M)
+    assert m, "spec/GOVERNANCE_ROLE.md: no '## Vacancy' section"
+    flat = " ".join(m.group(1).split())
+    missing = [s for s in _TWO_SOURCE if s not in flat]
+    assert not missing, missing

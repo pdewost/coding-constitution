@@ -454,7 +454,7 @@ def check_series_counts(scope: pathlib.Path) -> list[Finding]:
             """Files in the series, matched by FAMILY.
 
             Prefix matching undercounts every series that versions in the middle of the name
-            (`AUDIT_..._ch2_11_v2_2026-08-04.md` … `_v7_…`): each revision looked like a series
+            (`AUDIT_..._ch2_11_v2_2026-08-04.md` (private, not shipped) … `_v7_…`): each revision looked like a series
             of one, so a truthful "seven rounds" would have been reported as a 6-file error.
 
             ARCHIVED ROUNDS COUNT. Excluding them made the check report "claims 9 rounds; 8
