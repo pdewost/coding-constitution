@@ -2,7 +2,7 @@
 
 Defect (2026-11-29, PROJECT-A NOTE_fable_cold_start_diet_2026-11-29.md (private, not shipped)): the harness keeps only the first 10,000
 characters of a hook's output; the anchor printed 24,015 B in PROJECT-A (70,910 B in governance/), skill table first,
-so those sessions never saw their STATUS. Founder card 2026-11-30 "Small fix first". Run: python3.12 -m pytest <file>.
+so those sessions never saw their STATUS. Founder ruling 2026-11-30. Run: python3.12 -m pytest <file>.
 """
 import json
 import os

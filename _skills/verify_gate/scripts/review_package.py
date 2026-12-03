@@ -2,7 +2,7 @@
 
 `build(changed_paths, outdir)` reads each file ONCE with the receipt module's no-follow safe read (a link in any component,
 a FIFO, a folder, a hard-linked file or an oversize file raises UnsafeFile) and writes:
-  - `outdir/package/<i>`: a read-only (0444) copy of each file's bytes: the snapshot the judge reads (founder ruling D-2);
+  - `outdir/package/<i>`: a read-only (0444) copy of each file's bytes: the snapshot the judge reads (founder ruling);
   - `outdir/package.json`: {"schema": "verify_gate.package.v1", "files": [{"path", "sha256", "size", "copy"}], "built_ts"},
     files sorted by their qualified path.
 `package_sha256` is the sha256 of the canonical JSON (sorted keys, no spaces) of the `files` list. It is never stored in

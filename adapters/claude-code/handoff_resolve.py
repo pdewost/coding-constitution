@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """handoff_resolve.py — the fleet handoff convention and its `cold start` resolver.
 
-PLAN_cold_start_handoff_harmonization_2026-10-26.md v0.2 (§1 invariants, §2 closing convention, §3 opening, §10 gate fold;
-record AUDIT_adversarial_handoff_harmonization_plan_r1_2026-10-26.md).
+PLAN_cold_start_handoff_harmonization_2026-10-26.md (private, not shipped) v0.2 (§1 invariants, §2 closing convention, §3 opening, §10 gate fold;
+record AUDIT_adversarial_handoff_harmonization_plan_r1_2026-10-26.md (private, not shipped)).
 
 A closing session writes <project>/NEOCORTEX/HANDOFF_<role>_<YYYY-MM-DD>_<HHMM>Z.md (UTC stamp). The newest file of a role is
 its handoff; older ones are superseded by their NAME, never edited. When the founder's prompt is `cold start` (or
@@ -63,10 +63,10 @@ FIELD = 120                          # §10.15: longest echoed title/status
 FUTURE = dt.timedelta(minutes=60)    # §10.2: a stamp later than this is refused
 SKEW = 3600                          # §10.2: seconds of mtime disagreement that earn a warning
 RECENT = dt.timedelta(days=14)       # §10.7 closed-recently line; §10.5 stale-open warning
-STATE_TIME_FROM = dt.datetime(2026, 11, 18, 9, 0, tzinfo=UTC)   # PROTOCOL step 2 (founder cards 2026-11-18): State-at-close
+STATE_TIME_FROM = dt.datetime(2026, 11, 18, 9, 0, tzinfo=UTC)   # PROTOCOL step 2 (founder ruling 2026-11-18): State-at-close
                                      # bullets carry their read time; checked only on handoffs stamped from here on
-MANIFEST_FROM = dt.datetime(2026, 11, 26, 0, 0, tzinfo=UTC)    # founder 2026-11-25 19:38 ("Build it in, have the successor
-                                     # draft it"): every top-level NEOCORTEX/*.md has a MANIFEST row; checked from here on
+MANIFEST_FROM = dt.datetime(2026, 11, 26, 0, 0, tzinfo=UTC)    # founder ruling 2026-11-25:
+                                     # every top-level NEOCORTEX/*.md has a MANIFEST row; checked from here on
 COVERAGE_EXCLUDE = {"STATUS.md", "JOURNAL.md", "COLD_START.md", "DANGER_MAP.md", "CAPABILITY_RADAR.md", "TODO.md",
                     "BUG_HISTORY.md"}  # standing files, as PROJECT-A scripts/neocortex_health.py COVERAGE_EXCLUDE
 CLOCK_RE = re.compile(r"\b(?:[01]\d|2[0-3]):[0-5]\d\b")
@@ -425,10 +425,16 @@ def _resolved(r, roles, refused, root, now, budget=COLD_CAP):
             % (r.role, _label(r.project, root), len(r.older)),
             "Handoff: %s (%d B, sha256 %s, stamp %s)" % (r.served.path, len(r.served.data),
                                                        hashlib.sha256(r.served.data).hexdigest()[:12], _stamp(r.stamp)),
-            "Do this first: (1) %s; (2) Read that file IN FULL with the Read tool; (3) follow its \"## Cold start\" section, "
-            "quoted verbatim below." % PREFLIGHT]
-    head += r.warnings[:MAX_WARN] + _refused_lines([], r.refused + refused)
+            None]
     cold = _section(text, SECTIONS[0][1])
+    whole = cold is not None and _blen(_cut(_clean_block(cold), budget)) == _blen(_clean_block(cold))
+    # P5 (PLAN_cold_start_token_floor (private, not shipped) §8): the Cold start section is quoted whole below, so the successor reads the
+    # file from "## State at close" on instead of reading the section twice; a missing or cut section keeps the full read.
+    read = ("Read that file from its \"## State at close\" heading to the end with the Read tool (its Cold start section "
+            "is quoted whole below; do not read it again)" if whole else "Read that file IN FULL with the Read tool")
+    head[-1] = ("Do this first: (1) %s; (2) %s; (3) follow its \"## Cold start\" section, quoted verbatim below."
+                % (PREFLIGHT, read))
+    head += r.warnings[:MAX_WARN] + _refused_lines([], r.refused + refused)
     body = []
     if cold is None:
         body.append("WARNING no \"## Cold start\" section in the handoff: read the file in full and work from its contents.")
@@ -840,7 +846,7 @@ def _journal_lines(nc, errors):
 
 
 def _title_rx(role):
-    """VERIFY-GATE F2: a holder's title has the PROTOCOL shape `<Role> <d mon>[ - N]` (e.g. "Governance 19 nov - 3")."""
+    """VERIFY-GATE F2: a holder's title has the PROTOCOL shape `<Role> <d mon>[ - N]` (e.g. "Example 19 nov - 3")."""
     return re.compile(r"^%s \d{1,2} [a-z]{3}\b" % r"[- ]".join(re.escape(w) for w in role.split("-")), re.I)
 
 

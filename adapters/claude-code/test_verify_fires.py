@@ -80,7 +80,7 @@ def test_fifo_heartbeat_log_does_not_hang(ws):
     assert r.returncode == 2
 
 
-# --- FS-2 (PLAN_fix_external_reader_claims v0.6.2, claim (ii)): the tool says what it proves ----------------------------------
+# --- FS-2 (PLAN_fix_external_reader_claims (private, not shipped) v0.6.2, claim (ii)): the tool says what it proves ----------------------------------
 LIVE_PROOF = "Live proof: SessionStart only (session_anchor.sh heartbeat)."
 
 

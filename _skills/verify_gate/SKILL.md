@@ -143,7 +143,7 @@ Next (founder-gated): per-harness adapters + the advisory fleet push; the change
   malformed sha). `produce_review.produce` reports an unsafe changed path, a reused `outdir` or any other `outdir` error as a
   refusal (exit 6) before any judge runs, and, on a PASS, a receipt that `write_receipt` refuses or that cannot be written as
   exit 6; a PASS that cannot earn a receipt (unanchored, a v1 verdict) keeps exit 0, as `verify_gate.py --write-receipt` does,
-  with "no receipt written: <reason>" in `reasons` (founder card 2026-11-26, "Keep exit 0, fix wording"); with no changed path
+  with "no receipt written: <reason>" in `reasons` (founder ruling 2026-11-26); with no changed path
   it is a gate-only run. `finish` exists only to issue a receipt, so there every PASS without one is exit 6; it reports an
   unsafe or unreadable package, an unsafe verdict file and a failed receipt write as exit 6 (a verdict that is absent or not a
   JSON object stays exit 5, tamper, as in `verify_gate.py`), and reads a verdict through symlinked parent folders, resolved as

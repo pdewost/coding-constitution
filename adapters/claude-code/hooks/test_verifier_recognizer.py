@@ -1,6 +1,6 @@
 #!/usr/bin/env python3.12
 """test_verifier_recognizer.py — matrix for verifier_recognizer.py (H1 of
-PLAN_hooks_outcome_tamper_loopbound_2026-10-05).
+PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped)).
 
 Each case: (description, command, expect) where expect is
   "clear"  — a verifier whose exit status is observable,
@@ -113,7 +113,7 @@ CASES = [
     ("bash -s -- heredoc (B2-07)",   "bash -s -- <<'EOF'\npytest -q\nEOF",                   "clear"),
 ]
 
-# §3a (PLAN v0.7, founder ruling 2026-10-06, option A): a Bash call CLEARS only as a PLAIN verifier —
+# §3a (PLAN v0.7, founder ruling 2026-10-06): a Bash call CLEARS only as a PLAIN verifier —
 # optional `cd <dir> &&` prefixes, status-preserving wrappers, exactly one verifier segment, no `;` `||`
 # `|` `&`, subshell or redirect other than 2>&1. "plain" = plain_verifier() recognises it; "no" = never.
 PLAIN = [
@@ -151,7 +151,7 @@ PLAIN = [
     ("heredoc fed",                  "python3.12 - <<'EOF'\nimport pytest\nEOF",            "no"),
     ("make -n check (B2-16)",        "make -n check",                                         "no"),
     ("not a verifier",               "ls -la",                                                "no"),
-    # reviewer A round 3 (2026-10-06): the closed grammar (founder ruling "Fix all + reviewer A round 4")
+    # reviewer A round 3 (2026-10-06): the closed grammar (founder ruling)
     ("negation behind time (B3-01)", "time ! bash -n src/broken.sh",                          "no"),
     ("mid-word # (B3-02)",           "bash -n src/broken#v1.sh || true",                      "no"),
     ("mid-word # pkg (B3-02)",       "npm test -- --grep=#smoke || true",                     "no"),

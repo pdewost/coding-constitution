@@ -17,7 +17,7 @@ version: 1
 extracted: 2026-08-25
 re_extracted: 2026-11-08   # v0.13.2: no new rule, one more historical_exposure entry; test_install_adapters_canonical_root.py added to the allowlist. v0.13.1 (first extraction 2026-11-07): R40b added (s220 F6). v0.13 r6 (2026-10-29): R45, R45b added (r5: R44; r4, 2026-10-28: R5 changed; R29-R43b added; 14 files added to the allowlist)
 source: "a private multi-project workspace (not published)"
-method: "clean-room allowlist extraction; see PROTOCOL_publish_regime §1/§5 in the private tree"
+method: "clean-room allowlist extraction; see PROTOCOL_publish_regime (private, not shipped) §1/§5 in the private tree"
 gate: "publish_scan.py — the §4 pre-publish scan, as code; exit 0 required before any push"
 
 redactions:
@@ -166,7 +166,7 @@ redactions:
   - id: R28
     pattern: "the guard's comment 'The wiring (P7) adds these tools to this guard's matcher'"
     replacement: "a comment saying the published settings route Bash and the osascript tool, not the editing tools"
-    why: "Founder ruling 'A: live parity' (2026-10-08): this release wires the guard exactly as the author's live workspace
+    why: "Founder ruling 2026-10-08: this release wires the guard exactly as the author's live workspace
           does; the comment is made true for this repository. (R26/R27, written for a rewired kit, were withdrawn
           before publication.) (2026-10-08)"
 
@@ -328,6 +328,45 @@ redactions:
     pattern: "a real session id in a test fixture (4 sites)"
     replacement: "a neutral token, [s-0001]"
     why: "The tests read the title, not the id. (2026-12-02)"
+  # --- v0.16.1 (2026-12-03): O-1. Every private record name a shipped file cites is marked, and private decision
+  # citations are reduced to "founder ruling <date>". Exact names and texts, so test fixtures are never touched; the
+  # extraction test pins each rule's count per file.
+  - id: R50
+    pattern: "a dated private record name cited without a mark in shipped comments, docstrings and one --help string (30 sites, 20 files)"
+    replacement: "the same name followed by '(private, not shipped)'"
+    why: "R40 matches only backticked names, R48b/R48c three names; this covers the rest. (2026-12-03)"
+  - id: R50b
+    pattern: "an undated private record name cited the same way (18 sites, 13 files)"
+    replacement: "the same name followed by '(private, not shipped)'"
+    why: "Same class as R50. (2026-12-03)"
+  - id: R50c
+    pattern: "an undated private record name cited in backticks (2 sites)"
+    replacement: "the same, followed by '(private, not shipped)'"
+    why: "Same class as R50; R40 matches only dated names. (2026-12-03)"
+  - id: R50d
+    pattern: "a dated citation of the author's private CRUMBLES file (2 sites)"
+    replacement: "the same file name, followed by '(private, not shipped)'"
+    why: "Same class as R50. (2026-12-03)"
+  - id: R51
+    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (8 sites)"
+    replacement: "founder ruling <date>"
+    why: "Private provenance; the rule text stays. (2026-12-03)"
+  - id: R51b
+    pattern: "a private log time with a card title in a resolver comment"
+    replacement: "founder ruling <date>"
+    why: "Same class as R51. (2026-12-03)"
+  - id: R51c
+    pattern: "a real session title used as an example in a resolver docstring"
+    replacement: "an invented title of the same shape"
+    why: "Same class as R51. (2026-12-03)"
+  - id: R51d
+    pattern: "real session ids and short hashes in resolver test fixtures (8 sites)"
+    replacement: "synthetic values ([aaaa01], _aaaa03, sha aaaaaa04, ...)"
+    why: "The tests never read the value. (2026-12-03)"
+  - id: R52
+    pattern: "an id, option letter or quoted title after the words founder ruling (18 lines, and the test that reads one of them)"
+    replacement: "founder ruling <date>, or founder ruling"
+    why: "Private review ids; the L0 write-guard's deny messages now name the ruling without a review id. (2026-12-03)"
 
 # Deliberate, reviewed hits that the §4 gate is configured to allow. Anything not
 # listed in publish_scan.py's EXCEPTIONS fails the gate.

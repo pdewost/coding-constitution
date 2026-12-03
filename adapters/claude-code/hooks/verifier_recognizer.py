@@ -2,7 +2,7 @@
 """verifier_recognizer.py — is this Bash command a VERIFICATION, and is its outcome observable?
 
 Shared by stop_closeout_gate.py (CLOSEOUT-GATE, H1/H2) and loop_bound.py (Art. 14 loop bound, H9).
-PLAN_hooks_outcome_tamper_loopbound_2026-10-05.md §3 H1.
+PLAN_hooks_outcome_tamper_loopbound_2026-10-05.md (private, not shipped) §3 H1.
 
 WHY THIS EXISTS. The gate used to clear on a SUBSTRING (`VERIFY_MARKERS`): `cat tests/test_x.py`
 contains "test_" and cleared it (reviewer A S4-20); so did `ls --dry-run`. And a real verifier whose exit
@@ -665,7 +665,7 @@ def output_verdict(text: str, masked: bool = False) -> str:
     return "unknown"
 
 
-# §3a (PLAN v0.7, founder ruling 2026-10-06, option A): H1 = PLAIN VERIFIER ONLY. Three reviewer A rounds kept
+# §3a (PLAN v0.7, founder ruling 2026-10-06): H1 = PLAIN VERIFIER ONLY. Three reviewer A rounds kept
 # finding new shell spellings of "this compound command's status still reflects the test" (B-11/12/16/33,
 # B2-15..19, B2-21). The gate no longer reasons about shell semantics: a Bash call clears only if it is,
 # after `cd <literal dir> &&` prefixes and status-preserving wrappers (option values consumed), EXACTLY
@@ -677,7 +677,7 @@ SUMMARY_KINDS = {"pytest", "py-pytest", "py-unittest", "js-test", "node-test", "
 _KEYWORDS = ("!", "if", "elif", "while", "until", "then", "do", "else", "{", "}", "for", "case")
 
 
-# v0.8 (reviewer A round 3, founder ruling 2026-10-06 "Fix all + reviewer A round 4"): "plain" is a CLOSED GRAMMAR, not a
+# v0.8 (reviewer A round 3, founder ruling 2026-10-06): plain is a CLOSED GRAMMAR, not a
 # reading of shell text. Logical line = the command minus blank and whole-line comment lines, with lines ending in
 # `&&` or `\` joined. Words: runs of _PLAIN_SAFE characters, single-quoted text, or double-quoted text without
 # `$ ` \ !`. A `#` starts a comment only at the start of a word. Operators: `&&` only after `cd DIR`, `2>&1` only

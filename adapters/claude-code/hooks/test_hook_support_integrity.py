@@ -1,6 +1,6 @@
 #!/usr/bin/env python3.12
 """test_hook_support_integrity.py — H4c tamper evidence and H0 error log (hook_support.py), as seen
-by the session anchor and the stop gate. PLAN_hooks_outcome_tamper_loopbound_2026-10-05.
+by the session anchor and the stop gate. PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped).
 
 Fixture workspace next to this file (not /var/folders: the stop gate exempts it). HOOK_DIR overrides
 the source of the hook files. Run: python3.12 -m pytest test_hook_support_integrity.py -q
@@ -441,7 +441,7 @@ def test_b5_20_build_index_cannot_silence_the_gate(ws, body):
     assert time.time() - t0 < 9, "the gate waited on the foreign module"
 
 
-# ---- GF-1(a) (PLAN_constitution_governed_fixes_s117 v0.8): the receipt checker is under the governor ----------------
+# ---- GF-1(a) (PLAN_constitution_governed_fixes_s117 (private, not shipped) v0.8): the receipt checker is under the governor ----------------
 def test_gf1a_an_edit_to_a_verify_gate_script_shows_in_the_report(ws):
     scripts = ws / "_skills" / "verify_gate" / "scripts"
     scripts.mkdir(parents=True)

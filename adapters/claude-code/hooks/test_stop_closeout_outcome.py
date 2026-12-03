@@ -1,7 +1,7 @@
 #!/usr/bin/env python3.12
 """test_stop_closeout_outcome.py — CLOSEOUT-GATE H1 (outcome, not substring), H2 (test-tamper
 advisory), H9 (BLOCKED: safe exit) and S4-06 (block printed before the slow advisories).
-PLAN_hooks_outcome_tamper_loopbound_2026-10-05.
+PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped).
 
 The gate runs as a subprocess from a COPY inside a fixture workspace (<tmp>/ws/.claude/hooks/),
 with its sibling modules, so every ROOT-relative write lands in the fixture.

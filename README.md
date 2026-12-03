@@ -515,11 +515,17 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   two-source rule: who holds a role is read from both `role-status` and the live session list. New
   `governance/GOVERNANCE_CHARTER.example.md` is a charter template; `bootstrap.sh` names it in its next steps. The
   resolver now reads the charter's takeover line, `<title> [<id>]: TAKEN OVER <role> from <handoff | none>`, with or without
-  a leading date-time stamp (before, a title such as "Governance 2 dec - 5" was read as the writer "5"; 4 new tests in
+  a leading date-time stamp (before, a title such as "Example 2 dec - 5" was read as the writer "5"; 4 new tests in
   `test_handoff_resolve.py`). Its not-HELD message now points at the template and the spec instead of a file the kit did
   not ship, and three private record names, cited at seven places in shipped scripts, are marked "(private, not shipped)".
   Decision citations and real session ids left in the resolver fix's comments and test fixtures are removed. No change in hook or
   verify_gate behaviour.
+- **Release v0.16.1** (2026-12-03): private references in shipped files. Every private record name a shipped file cites
+  is now marked "(private, not shipped)" (55 more places), and a decision is cited as "founder ruling" with its date where
+  one was given: card titles, a session title, a log time, review ids and option letters are gone, including from the L0
+  write-guard's deny messages (the test that reads one follows it). Real session ids left in resolver test fixtures are
+  replaced by synthetic ones; test fixtures otherwise keep their names, titles and times as test data. Rules R50-R52 in
+  `redaction_map.yaml`. No change in hook or verify_gate behaviour.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.
@@ -527,7 +533,7 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
 - **Config files are *examples*** — they ship with placeholders and zero machine-specific values; you supply yours.
 - This is a working extraction of a personal regime, shared as a reference design. Expect to adapt it, not drop it in untouched.
 - Some specs, comments and examples cite documents, scripts and skills of the author's private workspace (for example
-  `PROTOCOL_publish_regime.md`, `query_interaction_log.py`, `cold_start_ledger.py`, `monthly_audit.py`, and the skills
+  `PROTOCOL_publish_regime.md` (private, not shipped), `query_interaction_log.py`, `cold_start_ledger.py`, `monthly_audit.py`, and the skills
   `local_llm`, `sprint_closeout`, `github_commit_audit`, `visual_audit`, `calendar_bridge`, `applescript_bridge`). They are
   named for provenance; they are not shipped. The one import of such a skill, the default model call in
   `_skills/verify_gate/scripts/judges.py`, raises an error that says to pass your own `call_fn` instead. The producer

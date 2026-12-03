@@ -1,6 +1,6 @@
 #!/usr/bin/env python3.12
 """test_pretool_h0_h4_h9.py — pretool_guard.py: H4a governor write-guard (ask), H0 fail-closed-to-ask,
-H9 Art. 14 loop bound. PLAN_hooks_outcome_tamper_loopbound_2026-10-05.
+H9 Art. 14 loop bound. PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped).
 
 The guard runs as a subprocess from a COPY in a fixture workspace (<base>/ws/.claude/hooks/), so its
 ROOT is the fixture and every log write lands there. HOOK_DIR=<dir> overrides the source directory
@@ -21,7 +21,7 @@ import pytest
 
 SRC = pathlib.Path(os.environ.get("HOOK_DIR") or pathlib.Path(__file__).resolve().parent)
 # The launcher ships only where it exists: the public kit of 2026-10-09 is wired like the author's workspace, without it
-# (founder ruling "A: live parity"); its tests then SKIP with this reason instead of failing for an adopter.
+# (founder ruling); its tests then SKIP with this reason instead of failing for an adopter.
 _NEEDS_LAUNCHER = pytest.mark.skipif(not (SRC / "pretool_guard.sh").is_file(),
                                      reason="pretool_guard.sh (the H0 launcher) is not part of this kit")
 SIBLINGS = ("verifier_recognizer.py", "hook_support.py", "loop_bound.py")
@@ -616,7 +616,7 @@ def test_s4_46_window_patterns_match_the_executed_script(ws):
 
 def test_s4_40_l0_refusal_names_the_lawful_path(ws):
     d, why = guard(ws, f"cp ratified.md {L0}")
-    assert d == "deny" and "DRAFT_L0_amendment" in why and "S4-40" in why
+    assert d == "deny" and "DRAFT_L0_amendment" in why and "founder ruling" in why
 
 
 # ------------------------------------------------------------------ reviewer A round-2 probe (residual B-19), 2026-10-05
@@ -1502,7 +1502,7 @@ def test_b5_12_python_dash_m_runner_is_not_a_selection():
     assert _ev(lb, vr, "pytest -q -m slow", "2 passed in 0.1s")[-1][4][2] == ("slow",)
 
 
-# Founder ruling 2026-10-06 (B5-12, COVER_MODE "middle"): a whole-suite red then the failing file green ends the episode.
+# Founder ruling 2026-10-06 (COVER_MODE middle): a whole-suite red then the failing file green ends the episode.
 def test_b5_12_middle_a_suite_red_then_a_targeted_green_ends_it():
     lb, vr = _lb_pure()
     assert lb.COVER_MODE == "middle"
@@ -1555,7 +1555,7 @@ def test_g6_02_leaving_an_archive_with_dotdot_is_not_inside_it(ws):
     assert guard(ws, f"cd NEOCORTEX && cd {ARC_TOKEN} && rm -rf old")[0] == "deny"
 
 
-# G6-03 (founder ruling 2026-10-06 "Fix all, refine middle"): a targeted green ends a WHOLE-SUITE red only if it runs
+# G6-03 (founder ruling 2026-10-06): a targeted green ends a WHOLE-SUITE red only if it runs
 # the test files that red run named as failing; an unrelated targeted green ends nothing.
 def test_g6_03_refined_middle_unrelated_targeted_green_does_not_end_a_suite_red():
     lb, vr = _lb_pure()

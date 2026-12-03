@@ -243,7 +243,7 @@ def _is_non_closeout_path(fp: str) -> bool:
     return fp.startswith(NON_CLOSEOUT_PREFIXES) or _is_scratch_path(fp)
 
 # --- Bash-edit detection (M-13, founder ruling 2026-09-04: widen the gate now) ---
-# CRUMBLES.md 2026-08-26 named the gap this closes: a session editing exclusively through
+# CRUMBLES.md (private, not shipped) 2026-08-26 named the gap this closes: a session editing exclusively through
 # Bash (heredoc/sed/cat>/tee, the harness's own "auto mode" default) left `edited_code`
 # empty all session, so this gate never fired for it — the same blind spot also silently
 # disabled the ARMED verify-gate path below, which is keyed on the same list.
@@ -1288,7 +1288,7 @@ def _skill_version_drift_inproc():
         return []                     # fail-open
 
 
-# --- PLAN_hooks_outcome_tamper_loopbound_2026-10-05: H1 (outcome), H2 (test tamper), H9 (BLOCKED
+# --- PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped): H1 (outcome), H2 (test tamper), H9 (BLOCKED
 # safe exit), H4c (governor integrity). Sibling modules are optional: if verifier_recognizer cannot be
 # imported the gate falls back to its pre-2026-10-05 substring behaviour (VERIFY_MARKERS) and records
 # the import error, so a broken deploy degrades to the old gate, never to no gate.
@@ -1839,7 +1839,7 @@ def _walk(ledger) -> "_Walk":
                 # AFTER the last verifier of the command is re-armed after the clear below.
                 declared = _declared_commands(cwd, edited_since_verify[-5:])
                 runs = _vr.analyse(cmd, declared) if _vr is not None else []
-                # §3a (PLAN v0.7, founder ruling 2026-10-06, option A): only a PLAIN verifier clears.
+                # §3a (PLAN v0.7, founder ruling 2026-10-06): only a PLAIN verifier clears.
                 plain, plain_why = _vr.plain_verifier(cmd, declared) if _vr is not None else (None, "")
                 if plain is not None and ti.get("run_in_background"):
                     # B3-06 (reviewer A round 3): a background launch's result is an acknowledgement, not the outcome

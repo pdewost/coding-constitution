@@ -1,8 +1,8 @@
 #!/usr/bin/env python3.12
 """test_handoff_resolve.py — the fleet handoff convention and its `cold start` resolver.
 
-PLAN_cold_start_handoff_harmonization_2026-10-26.md v0.2 (§1 invariants I1-I4, §2 closing convention, §3 opening, §10 gate fold;
-record AUDIT_adversarial_handoff_harmonization_plan_r1_2026-10-26.md, Rn = its findings).
+PLAN_cold_start_handoff_harmonization_2026-10-26.md (private, not shipped) v0.2 (§1 invariants I1-I4, §2 closing convention, §3 opening, §10 gate fold;
+record AUDIT_adversarial_handoff_harmonization_plan_r1_2026-10-26.md (private, not shipped), Rn = its findings).
 
 Fixture workspaces are built under the system temp dir (tempfile.gettempdir(), never a real project path or the home
 folder). HANDOFF_RESOLVE_SRC overrides the module under test; ANCHOR_RENDER_SRC the reader it reuses.
@@ -132,7 +132,7 @@ def test_resolved_single_role(ws):
     assert str(p) in text
     assert "COLD-SENTINEL-governance" in text
     first_do = text.index("preflight")
-    assert first_do < text.index("Read that file IN FULL")                 # R4: preflight before the handoff
+    assert first_do < text.index("Read that file ")                 # R4: preflight before the handoff
     assert "founder's own go" in text                                       # R6
     assert len(text.encode()) <= 6144
 
@@ -218,7 +218,7 @@ def test_none_outside_any_project(ws):
     assert kind == "NONE" and "not a NEOCORTEX project" in text
 
 
-@pytest.mark.parametrize("status", ["Status: DONE — role closed", "Status: CLOSED 2026-10-26 07:33 EDT by [f9bf79]",
+@pytest.mark.parametrize("status", ["Status: DONE — role closed", "Status: CLOSED 2026-10-26 07:33 EDT by [aaaa06]",
                                     "Status: SUPERSEDED-BY HANDOFF_x.md", "Status: ARCHIVED"])
 def test_closed_role(ws, status):
     nc = ws / "governance" / "NEOCORTEX"
@@ -289,9 +289,9 @@ def test_future_and_invalid_stamps_refused(ws):
 
 @pytest.mark.parametrize("name", [
     "HANDOFF_governance_session_2026-10-26.md", "HANDOFF_coding_constitution_review_r3_2026-10-24.md",
-    "HANDOFF_session_2026-09-29_8becb0.md", "HANDOFF_session_close_2026-10-16.md", "HANDOFF_finance_console_f2f_2026-10-07.md",
+    "HANDOFF_session_2026-09-29_aaaa03.md", "HANDOFF_session_close_2026-10-16.md", "HANDOFF_finance_console_f2f_2026-10-07.md",
     "HANDOFF_session_2026-10-26_pt2.md", "HANDOFF_session_2026-09-28.md", "NOTE_handoff_2026-10-22.md",
-    "NOTE_handoff_session_2026-10-24_a47421.md", "NOTE_session_handoff_2026-10-25.md", "HANDOFF_governance_2026-10-26_1133.md",
+    "NOTE_handoff_session_2026-10-24_aaaa07.md", "NOTE_session_handoff_2026-10-25.md", "HANDOFF_governance_2026-10-26_1133.md",
 ])
 def test_old_name_shapes_never_conform(name):
     assert hr.parse_name(name) is None
@@ -791,13 +791,13 @@ def test_rs_n1_lines_are_not_takeovers(ws, body):
 
 
 @pytest.mark.parametrize("line", [                                   # real shapes from the live JOURNAL (2026-11-03 .. 11-19)
-    '- 10:54 CET [0ee20c] **TAKEN OVER governance** by "Governance 26 oct" [0ee20c] (Claude Opus 5.5) on the founder\'s '
+    '- 10:54 CET [aaaa01] **TAKEN OVER governance** by "Governance 26 oct" [aaaa01] (Claude Opus 5.5) on the founder\'s '
     '`cold start governance`; handoff %s.md sha256 4edcb679',
-    '- 20:46 CET TAKEN OVER: "Governance 26 oct" [7ce696] (Claude Opus 5.5) resumes the role from %s.md; no newer DRAFT.',
+    '- 20:46 CET TAKEN OVER: "Governance 26 oct" [aaaa02] (Claude Opus 5.5) resumes the role from %s.md; no newer DRAFT.',
     "- 18:40 — TAKEN OVER governance: 'Governance 26 oct' [s-0001] (Claude Opus 5.5, medium) resumed %s.md (n",
     "- 2026-11-18 12:17 CET — Governance 26 oct [cold start, Opus 5.5 @ medium]: took over from Governance 25 oct - 2 (%s.md). P",
-    "- 2026-11-18 23:59 CET — Governance 26 oct [local_x]: COLD START. Handoff %s.md (sha 97226175…) resumed.",
-    '- 2026-10-27 14:05 EDT **COLD START "Governance 26 oct" [5bd578]** from %s.md (resolver: role governance)',
+    "- 2026-11-18 23:59 CET — Governance 26 oct [local_x]: COLD START. Handoff %s.md (sha aaaaaa04…) resumed.",
+    '- 2026-10-27 14:05 EDT **COLD START "Governance 26 oct" [aaaa05]** from %s.md (resolver: role governance)',
 ])
 def test_rs_real_shapes_still_count(ws, line):
     nc = ws / "governance" / "NEOCORTEX"
@@ -937,3 +937,27 @@ def test_rs_time_first_form_negated_or_refused_is_not_a_takeover(ws):
     journal(nc, ['- 21:00 CET (2026-10-26) NOT TAKEN OVER "Governance 26 oct" from %s.md' % S1,
                  '- 21:05 CET (2026-10-26) TAKEN OVER "Governance 26 oct" from %s.md — refused' % S1])
     assert rs(ws)["state"] != "HELD"
+
+
+# --- P5 (PLAN_cold_start_token_floor (private, not shipped) §8): read once ---------------------------------------------------------------------
+
+def test_p5_whole_cold_section_reads_from_state_at_close(ws):
+    nc = ws / "governance" / "NEOCORTEX"
+    handoff(nc, "governance", "2026-10-26_2330")
+    kind, text = ans(ws, ws)
+    assert kind == "RESOLVED"
+    assert 'Read that file from its "## State at close" heading to the end' in text
+    assert "IN FULL" not in text
+
+
+def test_p5_cut_or_missing_cold_section_keeps_full_read(ws):
+    nc = ws / "governance" / "NEOCORTEX"
+    handoff(nc, "governance", "2026-10-26_2330", cold="- x " * 2000 + "\n")      # over the 4,000 B cap: cut
+    kind, text = ans(ws, ws)
+    assert kind == "RESOLVED" and "over the 4,000 B cap" in text
+    assert "Read that file IN FULL" in text and "State at close\" heading" not in text
+    nc2 = ws / "P" / "NEOCORTEX"
+    handoff(nc2, "p", "2026-10-26_2330", cold=None)                                # no Cold start section
+    kind, text = ans(ws, ws / "P")
+    assert kind == "RESOLVED" and "no \"## Cold start\" section" in text
+    assert "Read that file IN FULL" in text

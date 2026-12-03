@@ -115,7 +115,7 @@ GENERATED_COMMENT = (
 MAX_DEPTH = 3
 
 # EXTRA TARGETS — folders that are NOT migrated projects (no NEOCORTEX/) but where sessions are
-# rooted anyway, so the L1 layer must reach them too. Founder ruling Q6b, 2026-10-05: the public
+# rooted anyway, so the L1 layer must reach them too. Founder ruling 2026-10-05: the public
 # clone held a copy of L0 and hosted a session all day with no hooks and no L0 deny (its only
 # settings file was a settings.local.json with an allow list). Each target is REFUSED unless git
 # itself reports its .claude/settings.json as ignored, because a published adapter would leak the
@@ -313,7 +313,7 @@ PROPAGATED_PERMISSION_KEYS = ("deny", "ask")
 def _load_canonical_permissions() -> dict:
     """Return the canonical permissions block (deny/ask only); {} when the root has none.
 
-    WHY (founder ruling Q2b, 2026-10-05; CRUMBLES 'L0 WRITE-GUARD SCOPE GAP', 2026-09-02):
+    WHY (founder ruling 2026-10-05):
     Claude Code reads the shared .claude/settings.json only from the session's primary
     working directory, so the root's L0 deny rules reached root-rooted sessions only; the
     adapters carried hooks and NO permissions, and an Edit/Write tool call on

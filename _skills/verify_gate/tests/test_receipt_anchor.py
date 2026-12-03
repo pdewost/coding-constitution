@@ -1,4 +1,4 @@
-"""Receipt v2 (PLAN_verify_gate_receipt_v2_2026-11-02 v0.7): T9-T17. A receipt says how it was earned.
+"""Receipt v2 (PLAN_verify_gate_receipt_v2_2026-11-02 (private, not shipped) v0.7): T9-T17. A receipt says how it was earned.
 
 Every negative test changes only its target condition (X4-1): a control case in the same fixture issues and accepts
 a receipt, so a red result names the one thing that changed. Hermetic: everything lives under pytest's tmp_path.
@@ -550,7 +550,7 @@ def test_f5_an_in_place_rewrite_with_the_same_size_is_refused(tmp_path, monkeypa
 
 
 # ======================================================================================================================
-# v0.7 (PLAN_verify_gate_receipt_v2 v0.7): R-2 issuance, T15 issuance cases, F-9, F-11a/b. Written BEFORE the code.
+# v0.7 (PLAN_verify_gate_receipt_v2 (private, not shipped) v0.7): R-2 issuance, T15 issuance cases, F-9, F-11a/b. Written BEFORE the code.
 # ======================================================================================================================
 import hashlib  # noqa: E402
 import pathlib  # noqa: E402
@@ -1070,7 +1070,7 @@ LIMIT_2 = ("A receipt proves the reviewer was handed a snapshot whose files cove
            "file of the snapshot. Validation reads the changed files one after another, so an edit made "
            "during validation can pass. The Stop hook sees edits as the transcript spells them: a write under a scratch or "
            "temp exemption (an alias or a `..` escape into the project included), a `cd` inside a command other than a "
-           "plain `&&` chain, an unexpanded "                     # founder card 2026-11-26 "Narrow to the && case"
+           "plain `&&` chain, an unexpanded "                     # founder ruling 2026-11-26
            "variable, a file written by an interpreter (inline code or a script), or a link changed before the turn ends "
            "can escape the armed check. The hooks' import guard does not "
            "authenticate modules already in sys.modules; it refuses only an unverified module cached under a scripts-file "

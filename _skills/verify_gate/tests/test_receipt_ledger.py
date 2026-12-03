@@ -1,4 +1,4 @@
-"""FS-1 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30): the consumed-nonce ledger is locked, atomic, and
+"""FS-1 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30 (private, not shipped)): the consumed-nonce ledger is locked, atomic, and
 fails closed. Hermetic: every file lives under pytest's tmp_path.
 
 Invariants, each with its evidence on 0.2.0:
@@ -337,7 +337,7 @@ def test_t8_no_fcntl_refuses_and_leaves_the_ledger(tmp_path, monkeypatch):
 
 
 # =====================================================================================================================
-# 0.3.1 (FS-1b, PLAN_verify_gate_031_s218_fixes): the s218 findings VG-1 .. VG-9. Anything that could hang on 0.3.0 runs
+# 0.3.1 (FS-1b, PLAN_verify_gate_031_s218_fixes (private, not shipped)): the s218 findings VG-1 .. VG-9. Anything that could hang on 0.3.0 runs
 # in a subprocess under a timeout, so the suite itself never hangs.
 # =====================================================================================================================
 VG = os.path.join(SCRIPTS, "verify_gate.py")

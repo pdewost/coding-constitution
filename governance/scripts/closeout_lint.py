@@ -247,7 +247,7 @@ def _superseded_by_sibling(f: pathlib.Path, siblings: list[str]) -> bool:
     """A PLAN revision that a higher-numbered sibling replaces is a DATED RECORD, not standing.
 
     Same doctrine the check already applies to AUDITs, extended to the case that produced a
-    false positive on the real tree: `PLAN_phase3_scaling_ch2_11_v3` says "Trajectory across
+    false positive on the real tree: `PLAN_phase3_scaling_ch2_11_v3` (private, not shipped) says "Trajectory across
     three rounds" and is marked `REFUTED … DO NOT EXECUTE` with a `_v4` sitting beside it.
     Three rounds WAS the count when v3 was written. Policing a superseded revision pressures
     a reader to rewrite history to satisfy a linter — the exact objection that rescoped this

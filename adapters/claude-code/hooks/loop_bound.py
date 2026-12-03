@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""loop_bound.py — Art. 14 loop bound, mechanized (H9 of PLAN_hooks_outcome_tamper_loopbound_2026-10-05).
+"""loop_bound.py — Art. 14 loop bound, mechanized (H9 of PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped)).
 
 Called by pretool_guard.py on every Bash PreToolUse. Returns an `ask` reason, or None.
 
@@ -271,7 +271,7 @@ def turn_events(entries: list, write_targets=None, extra_prefixes=()) -> list:
     return events
 
 
-COVER_MODE = "middle"     # founder ruling 2026-10-06 (B5-12): replay 16 asks any 116 / kind 155 / middle 225 / strict 267
+COVER_MODE = "middle"     # founder ruling 2026-10-06: replay 16 asks any 116 / kind 155 / middle 225 / strict 267
 
 
 def _covers(p, f, mode: str) -> bool:
@@ -286,7 +286,7 @@ def _covers(p, f, mode: str) -> bool:
     if mode == "kind" or (not p[1] and not p[2]):
         return True
     if mode == "middle":
-        # G6-03 (founder ruling "refine middle"): a targeted green ends a WHOLE-SUITE red only if it runs every test
+        # G6-03 (founder ruling): a targeted green ends a WHOLE-SUITE red only if it runs every test
         # file that red run named as failing; a red that names none is ended only by its suite (or the same run)
         named = f[3] if len(f) > 3 else ()
         # N3 (v0.12, Codex re-check seat C2): a green that SELECTS inside those files (`file.py::other`, `-k x`) is not it

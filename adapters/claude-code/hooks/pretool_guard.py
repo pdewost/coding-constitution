@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-# Sibling modules (PLAN_hooks_outcome_tamper_loopbound_2026-10-05). Each is optional: a missing or
+# Sibling modules (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped)). Each is optional: a missing or
 # broken one must never take the DENY guards down with it, so its import failure is only recorded.
 _PRELOAD_ISSUES = []
 
@@ -330,7 +330,7 @@ ARCHIVE_INTERP_RE = re.compile(
     re.IGNORECASE,
 )
 
-# P0.0a -- L0 WRITE-GUARD (PLAN_lifecycle_routing_evolution_2026-08-24.md).
+# P0.0a -- L0 WRITE-GUARD (PLAN_lifecycle_routing_evolution_2026-08-24.md (private, not shipped)).
 # The three regexes above cover DELETION and move-OUT. They do NOT cover OVERWRITE, which is
 # the form the L0 invariant actually fears: "never edited mid-session without founder consent".
 # The `.claude/settings.json` deny entries cover the Edit/Write TOOLS; this covers the shell,
@@ -755,7 +755,7 @@ def l0_write_target(cmd: str) -> bool:
     return False
 
 
-# H4a -- GOVERNOR WRITE-GUARD (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 §3 H4; form changed after
+# H4a -- GOVERNOR WRITE-GUARD (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped) §3 H4; form changed after
 # the Seat B (reviewer A) round of 2026-10-05, whose B-01..B-09 showed that enumerating write FORMS leaks:
 # redirect targets read as copy destinations, `-t DIR`, recursive copies into an ancestor, tar/unzip/
 # ditto/find, git commands that rewrite the worktree without naming a file, wrapper option values,
@@ -2200,9 +2200,9 @@ def _deny_checks(cmd: str, cwd: str) -> None:
     # and quoted-mv forms — a determined shell can still evade (variables, globs, `mv -t`,
     # base64/eval). Art. 6's real protection: the user performs genuine archive ops manually.
     if l0_write_target(cmd) or l0_parsed_write(cmd, cwd):
-        # Founder ruling S4-40 (2026-10-05, option A): agents never write L0, not even in a review the
+        # Founder ruling 2026-10-05: agents never write L0, not even in a review the
         # founder convened; the lawful path is draft-then-founder-applies, so no forgeable exception exists.
-        deny("DENY-ARCHIVE / L0 WRITE-GUARD (Constitution invariant 1; founder ruling S4-40, 2026-10-05): "
+        deny("DENY-ARCHIVE / L0 WRITE-GUARD (Constitution invariant 1; founder ruling 2026-10-05): "
              "PAICodeConstitution-2026.md is L0 and agents never write it, even during a Constitutional "
              "Review the founder convened (Art. 11). Reads are fine. Lawful path: record the review and the "
              "consent in NEOCORTEX/JOURNAL.md (Art. 6), DRAFT the amendment in "
@@ -2258,7 +2258,7 @@ def _guard(data: dict) -> None:
         # tool); L0 itself is denied for Edit/Write by the settings' static permissions.
         fp = str(ti.get("file_path") or ti.get("notebook_path") or "")
         if fp and _is_l0(fp):
-            deny("DENY-ARCHIVE / L0 WRITE-GUARD (Constitution invariant 1; founder ruling S4-40): agents never write "
+            deny("DENY-ARCHIVE / L0 WRITE-GUARD (Constitution invariant 1; founder ruling): agents never write "
                  "PAICodeConstitution-2026.md. Draft the amendment in governance/NEOCORTEX/DRAFT_L0_amendment_<date>.md.")
         hit = _governor_path(fp, str(data.get("cwd") or "") or str(ROOT), False) if fp else None
         if hit or (fp and os.path.basename(fp).lower() == "hooks_approved.sha256"):
@@ -2287,7 +2287,7 @@ def _guard(data: dict) -> None:
         flat_big = re.sub(r"\\\r?\n", " ", cmd).replace("\r", "\n").replace("\n", " ; ")
         if _bounded_search((L0_WRITE_FALLBACK_RE,), cmd, L0_TOKEN_RE)[0]:          # B2-23: windows only
             deny("DENY-ARCHIVE / L0 WRITE-GUARD (Constitution invariant 1): an oversize command writes "
-                 "PAICodeConstitution-2026.md (linear check). Agents never write L0 (founder ruling S4-40).")
+                 "PAICodeConstitution-2026.md (linear check). Agents never write L0 (founder ruling).")
         if _bounded_search(_ARCHIVE_RES, flat_big, ARCHIVE_TOKEN_RE)[0]:
             deny("DENY-ARCHIVE (Art. 6): archives (_archive/, ANTIGRAVITY-2025.md) are never deleted or moved "
                  "OUT by an agent (oversize command, linear check).")
@@ -2320,7 +2320,7 @@ def _guard(data: dict) -> None:
 
 
 def main() -> None:
-    # H0 (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 §3): until 2026-10-05 every error path here
+    # H0 (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped) §3): until 2026-10-05 every error path here
     # was `sys.exit(0)` -- a guard that crashed allowed the command it could not check (reviewer A S4-25).
     # Now an unreadable payload or a crashing matcher ASKS the founder. Never a hard deny: a lockout
     # stays impossible (the founder can always approve), but a dead guard is no longer silent.

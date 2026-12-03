@@ -33,7 +33,7 @@ if [ -z "$out" ]; then
   esac
 fi
 printf '%s\n' "$out"
-# >>> cold-start handoff (PLAN_cold_start_handoff_harmonization_2026-10-26.md §3, §10). On the prompt `cold start` (also
+# >>> cold-start handoff (PLAN_cold_start_handoff_harmonization_2026-10-26.md (private, not shipped) §3, §10). On the prompt `cold start` (also
 # `cold-start`, `coldstart`, or one of them + ONE role), handoff_resolve.py prints the open handoff of this folder's role(s),
 # a choice when several roles are open, or why there is none. Every other prompt pays one `case` test; nothing above
 # this marker is changed (D4: the hook minus this block is byte-identical to the live base). The resolver's own prompt

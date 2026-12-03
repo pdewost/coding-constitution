@@ -153,7 +153,7 @@ def produce(*, artifact: str, evidence: list[dict], drafter_id: str, producer_id
     receipt_path, receipt_refused, no_receipt = None, None, None
     issue_ok, issue_why = receipt_mod.issuable(verdict, attestation)
     if d.exit_code == core.ExitCode.PASS and changed_paths and not issue_ok:
-        # s519 F1, founder card 11-26 "Keep exit 0, fix wording": the exit stays the gate's decision (as the CLI, F-5, and
+        # s519 F1, founder ruling 2026-11-26: the exit stays the gate's decision (as the CLI, F-5, and
         # the 0.4.0 t9/t10 pins), but the reason no receipt was written is reported
         no_receipt = f"no receipt written: {issue_why}"
     if d.exit_code == core.ExitCode.PASS and changed_paths and issue_ok:  # R-1

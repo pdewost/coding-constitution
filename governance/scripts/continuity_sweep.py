@@ -4,7 +4,7 @@ governance/scripts/continuity_sweep.py — mechanical end-of-sprint continuity +
 staleness sweep across every NEOCORTEX in the workspace.
 
 Source of requirements: governance/AUDIT_gate_effectiveness_2026-07-27.md (private, not shipped) §5 (P5)
-and REFLECTION_operator_failure_modes_2026-07-27.md §6 (classes 1-3, 5).
+and REFLECTION_operator_failure_modes_2026-07-27.md (private, not shipped) §6 (classes 1-3, 5).
 
 Invocation (manual, or from a sprint_closeout pass — this script does NOT
 self-schedule and nothing is wired to invoke it automatically as of 2026-07-27):
@@ -873,7 +873,7 @@ def sweep_project(nc: Path, workspace: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Mechanical continuity + staleness sweep over NEOCORTEXes "
-                    "(AUDIT_gate_effectiveness_2026-07-27 §5 P5).")
+                    "(AUDIT_gate_effectiveness_2026-07-27 (private, not shipped) §5 P5).")
     parser.add_argument("--root", help="workspace root (default: this script's "
                                        "grandparent directory)")
     parser.add_argument("--project", help="sweep a single project directory "

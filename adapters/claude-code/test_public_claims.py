@@ -7,7 +7,7 @@ folders up from this file there, or `PUBLIC_TREE` when set (to run it from the p
 A root that is not a published tree (no `DECLARATION.md` or no `adapters/claude-code/`) skips the module, or fails it
 when PUBLIC_TREE_REQUIRED=1 is set (use that whenever a run is meant to check a tree).
 
-FS-3 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30, claim (iii)): no shipped `.py` may import
+FS-3 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30 (private, not shipped), claim (iii)): no shipped `.py` may import
 `_skills.<name>` for a `<name>` absent from the shipped `_skills/` unless the import sits in a `try` whose handler
 catches ImportError and raises naming the remedy, and `<name>` is in the README's not-shipped sentence; no shipped
 hook may name `_skills/<name>/` for such a `<name>` that the sentence omits. Evidence: the one import of 9a0cc77
@@ -153,7 +153,7 @@ def test_fs3_the_hits_are_listed(capsys):
             print(f"\n  FS-3 hook hit:   {where} _skills/{name}/")
 
 
-# --- FS-2 (PLAN_fix_external_reader_claims v0.6.2, claim (ii)): verify_fires proves SessionStart only ------------------------
+# --- FS-2 (PLAN_fix_external_reader_claims (private, not shipped) v0.6.2, claim (ii)): verify_fires proves SessionStart only ------------------------
 # Sites are located by section heading (README), by the PROVEN block (bootstrap.sh), by file (POLICY_CORE, the hook docstring),
 # never by a bare mention of the tool's name: a broad claim that drops the name must still be caught.
 _LIVE = "Live proof: SessionStart only"
@@ -230,7 +230,7 @@ def test_fs2_verify_advisory_docstring_has_no_verify_armed_claim():
     assert "not yet verify-armed" not in doc
 
 
-# --- FS-4 and D1 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30 v0.6, constitution-publish): the README says what
+# --- FS-4 and D1 (PLAN_fix_external_reader_claims_verify_gate_2026-10-30 (private, not shipped) v0.6, constitution-publish): the README says what
 # the v0.13.1 code does. Each check names the README block it reads; a block is a paragraph or list item, with blockquote
 # markers removed and whitespace collapsed, so a re-wrap does not break it and a lost clause does.
 
@@ -259,12 +259,12 @@ def _missing(block: str, clauses) -> list:
     return [c for c in clauses if c not in block]
 
 
-# receipt-v2 R-5 (PLAN_verify_gate_receipt_v2 v0.7, approved 2026-11-10): the FS-4h clause flips. The row now states the v2 receipt
+# receipt-v2 R-5 (PLAN_verify_gate_receipt_v2 (private, not shipped) v0.7, approved 2026-11-10): the FS-4h clause flips. The row now states the v2 receipt
 # and its two canonical limit sentences verbatim, and none of FS-4h's four v1 limit clauses remains (README or SKILL.md).
 _RV2_LIMIT_1 = 'on a local box a determined agent can still forge the whole evidence set (attestation, verdict, receipt), and single use is per project root: moving the ledger aside reopens every spent nonce. R-1 to R-4 close the accidental paths named above; they do not raise the cryptographic floor.'
-# receipt-v3 RV3-8/RV3-9 (PLAN_verify_gate_receipt_v3 v0.4): sentence 1 is replaced and sentence 3 names interpreter writes
-# (RV3-11 landed only in part: db39de9a follows a `cd` in a plain `&&` chain, so the `cd` clause is narrowed, founder card
-# 2026-11-26 "Narrow to the && case"; interpreter writes stay a gap). The old sentence 1 must appear nowhere.
+# receipt-v3 RV3-8/RV3-9 (PLAN_verify_gate_receipt_v3 (private, not shipped) v0.4): sentence 1 is replaced and sentence 3 names interpreter writes
+# (RV3-11 landed only in part: db39de9a follows a `cd` in a plain `&&` chain, so the `cd` clause is narrowed, founder ruling
+# 2026-11-26; interpreter writes stay a gap). The old sentence 1 must appear nowhere.
 _RV3_OLD_SENTENCE_1 = "A receipt does not prove what was reviewed: a genuine clean verdict and attestation, whatever they reviewed and however old, can be bound to any later change-set, any number of times, and an edit made while a review runs is not detected (planned: receipt-v3)."
 _RV2_LIMIT_2 = "A receipt proves the reviewer was handed a snapshot whose files cover the change-set with matching bytes, and one verdict earns one receipt per project ledger once the CLI spends it; it does not prove the reviewer read every file of the snapshot. Validation reads the changed files one after another, so an edit made during validation can pass. The Stop hook sees edits as the transcript spells them: a write under a scratch or temp exemption (an alias or a `..` escape into the project included), a `cd` inside a command other than a plain `&&` chain, an unexpanded variable, a file written by an interpreter (inline code or a script), or a link changed before the turn ends can escape the armed check. The hooks' import guard does not authenticate modules already in sys.modules; it refuses only an unverified module cached under a scripts-file name whose file lies in the scripts folder. The CLIs have no import guard."
 _FS4H_V1_CLAUSES = (

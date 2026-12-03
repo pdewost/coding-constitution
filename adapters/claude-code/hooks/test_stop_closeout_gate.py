@@ -207,7 +207,7 @@ class TestNonCloseoutPathsAreExempt:
     # /private/var/folders/… — i.e. inside the very prefixes under test, which would
     # make a tmp_path-based "real project file" exempt itself and mask the assertion.
     # NB: deliberately not a real home-directory path. This file is on the publish
-    # allowlist, and the pre-publish gate (PROTOCOL_publish_regime §4, enforced by
+    # allowlist, and the pre-publish gate (PROTOCOL_publish_regime (private, not shipped) §4, enforced by
     # publish_scan.py) hard-fails on home-path prefixes. Any absolute path outside
     # NON_CLOSEOUT_PREFIXES exercises the same branch, so the fixture loses nothing.
     REAL_PY = "/workspace/example/Project X/src/app.py"
@@ -373,7 +373,7 @@ class TestBashEditDetection:
     tokenized write-target technique already proven in pretool_guard.py's l0_write_target().
 
     Fails-before-the-fix proof: test_heredoc_write_without_verification_blocks is exactly
-    the CRUMBLES.md 2026-08-26 scenario (a session editing exclusively through Bash) and
+    the CRUMBLES.md (private, not shipped) 2026-08-26 scenario (a session editing exclusively through Bash) and
     would have been silent pre-fix — `edited_code` stayed empty because Bash tool_use
     blocks were only ever scanned for VERIFY_MARKERS, never for writes.
     """

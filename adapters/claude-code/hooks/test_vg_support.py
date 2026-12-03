@@ -1,4 +1,4 @@
-"""Fixture support for the GF-1 / GF-2 tests of the two Stop hooks (PLAN_constitution_governed_fixes_s117 v0.8).
+"""Fixture support for the GF-1 / GF-2 tests of the two Stop hooks (PLAN_constitution_governed_fixes_s117 (private, not shipped) v0.8).
 Not a test module (the name keeps it out of the governor's inventory, `_excluded_file`). It builds, under a pytest tmp_path,
 a hook root that holds copies of the hooks, the verify_gate scripts and an approved list written for THEM (as a landed
 install has), and an armed project; then runs either hook as a subprocess."""

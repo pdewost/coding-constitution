@@ -6,7 +6,7 @@
 # one line per item) at the workspace root and in governance/ only, and the NEOCORTEX manifest +
 # status of the nearest project at or above the working directory — or a legacy-BRAIN notice for
 # non-migrated projects (transitional clause).
-# PLAN_cold_start_context_reduction_2026-10-24.md v0.3 §11 (validated 2026-10-26; S1, S2, S6):
+# PLAN_cold_start_context_reduction_2026-10-24.md (private, not shipped) v0.3 §11 (validated 2026-10-26; S1, S2, S6):
 #   S1 — the manifest and status are rendered by adapters/claude-code/anchor_render.py
 #        (ACTIVE index + binding blocks, bounded, rc contract §11.B.3); any helper failure prints
 #        a loud line and falls back to today's rendering (_safe_neocortex_cat, unchanged).
@@ -63,13 +63,13 @@ except OSError:
     pass
 PY
 
-# S2 (PLAN_cold_start v0.3 §2 S2, §11.C D-3): the "=== ... anchor ===" banner is gone, and the L0 line stands
+# S2 (PLAN_cold_start (private, not shipped) v0.3 §2 S2, §11.C D-3): the "=== ... anchor ===" banner is gone, and the L0 line stands
 # alone here (the reasoning-craft and capability pointers are not shipped, R34; it replaces the "Judgment
 # layer beside these facts" echo that used to follow the skill index).
 HEAD_OUT="L0 RATIFIED v1.0: ${ROOT}/PAICodeConstitution-2026.md (14 articles and one amendment).
 Routing: declare task classes per governance/routing_policy.yaml; machine facts: governance/machine_config.yaml."
 
-# H4c + H0 (PLAN_hooks_outcome_tamper_loopbound_2026-10-05): governor tamper evidence, and the count
+# H4c + H0 (PLAN_hooks_outcome_tamper_loopbound_2026-10-05 (private, not shipped)): governor tamper evidence, and the count
 # of hook exceptions swallowed in the last 24 h. Prints NOTHING when the live hooks match the approved
 # list and no hook failed: a healthy governor costs the bounded anchor zero lines.
 GOV_OUT="$(_HS_DIR="${ROOT}/.claude/hooks" "$PY_BIN" - <<'PY' 2>/dev/null
@@ -164,7 +164,7 @@ else
   SKILL_IDX_OUT="Skill index not yet generated (plan Phase 4); registry at ${ROOT}/_skills/ — check before building (Art. 7)."
 fi
 
-# S6 (PLAN_cold_start v0.3 §10.6, F10): PROJ = the nearest of $PWD and its ancestors that holds a NEOCORTEX/
+# S6 (PLAN_cold_start (private, not shipped) v0.3 §10.6, F10): PROJ = the nearest of $PWD and its ancestors that holds a NEOCORTEX/
 # directory, never above ROOT (inclusive). A session started in src/ or a sub-folder of a project used to get no
 # manifest and no status at all (the old test looked at $PWD alone). The walk is by string (${_d%/*}), with no
 # realpath, and stops at ROOT. A $PWD outside ROOT keeps today's behaviour: only $PWD is tested.
@@ -185,7 +185,7 @@ case "$PWD/" in
 esac
 
 OW="${ROOT}/governance/OPEN_WORK.md"
-# S2 (PLAN_cold_start v0.3 §2 S2): the backlog digest is read only when the session starts at the workspace root
+# S2 (PLAN_cold_start (private, not shipped) v0.3 §2 S2): the backlog digest is read only when the session starts at the workspace root
 # or in governance/ (PROJ resolved above); a project session carries its own STATUS instead. Taken literally this
 # also drops the digest for a cwd that is a git worktree root of the workspace (ROOT/.claude/worktrees/<name>).
 # O_NOFOLLOW + regular-file-only read of the fixed, ROOT-relative backlog. Path passed
@@ -254,7 +254,7 @@ except OSError:
 PY
 }
 
-# S1 (PLAN_cold_start v0.3 §11.B.3, R2-04): the manifest + status of PROJ are rendered by the helper. Its rc is
+# S1 (PLAN_cold_start (private, not shipped) v0.3 §11.B.3, R2-04): the manifest + status of PROJ are rendered by the helper. Its rc is
 # ALWAYS read (no 2>/dev/null on the call; its stderr is one content-free line) and its output is printed only
 # for rc 0 (rendered) or rc 2 (valid empty manifest) AND only when it starts with a "--- NEOCORTEX/" header: Python
 # itself exits 2 when it cannot open its script, so the header check closes that rc-2 collision. Anything else
@@ -285,7 +285,7 @@ elif [ -d "${PWD}/BRAIN" ]; then
   NC_OUT="Legacy BRAIN/ project (not yet migrated): ANTIGRAVITY-2025 conventions apply here; follow this project's CLAUDE.md read order."
 fi
 
-# OUTPUT BUDGET (founder card 2026-11-30 "Small fix first"): the harness keeps only the first 10,000 characters of a
+# OUTPUT BUDGET (founder ruling 2026-11-30): the harness keeps only the first 10,000 characters of a
 # hook's output. Measured 2026-11-29/30: PROJECT-A 24,015 B and governance/ 70,910 B, so their sessions saw the skill
 # table and never their STATUS. Everything above is captured, then printed ONCE in priority order under a 9,500-byte
 # total (bytes >= characters): the header lines (L0, routing, governor) whole, then STATUS (binding state), MANIFEST,

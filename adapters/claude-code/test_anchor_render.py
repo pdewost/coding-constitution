@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-test_anchor_render.py — tests for anchor_render.py (PLAN_cold_start_context_reduction v0.3 §11, S1).
+test_anchor_render.py — tests for anchor_render.py (PLAN_cold_start_context_reduction (private, not shipped) v0.3 §11, S1).
 
-Cases 1-20 follow BUILD_SPEC_anchor_render_2026-10-26.md §A.7 (the test name carries the case number), plus the
+Cases 1-20 follow BUILD_SPEC_anchor_render_2026-10-26.md (private, not shipped) §A.7 (the test name carries the case number), plus the
 --capture / --table smoke tests. Fixture files are small flat regular files under fixtures/anchor_render/; symlinks,
 hardlinks, FIFOs, directories, unreadable files and every large input are created at run time under tmp_path (the tree
 is governed by hook_support.py: special files must not live in it).

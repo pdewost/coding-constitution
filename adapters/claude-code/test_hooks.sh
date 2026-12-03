@@ -146,7 +146,7 @@ if [ ! -e "$ROOT/governance/OPEN_WORK.md" ]; then
   printf '| Item | Where | Status |\n|---|---|---|\n| smoke-test fixture item | here | READY |\n' > "$ROOT/governance/OPEN_WORK.md"
   _ANCHOR_OW_SEEDED=1
 fi
-# Run from $ROOT (PLAN_cold_start v0.3 S2, 2026-10-26): the OPEN_WORK digest is now printed only at the workspace
+# Run from $ROOT (PLAN_cold_start (private, not shipped) v0.3 S2, 2026-10-26): the OPEN_WORK digest is now printed only at the workspace
 # root and in governance/, so the assertion below on 'Open fleet work' held only when this script happened to be
 # launched from one of those two places. The cwd is now pinned instead of inherited.
 a=$(cd "$ROOT" && "$H/session_anchor.sh"); check "session_anchor emits"  fire "$a"

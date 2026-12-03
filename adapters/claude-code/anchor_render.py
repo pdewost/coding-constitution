@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """anchor_render.py — bounded, projection-first view of a project's NEOCORTEX files for the session anchor.
 
-PLAN_cold_start_context_reduction_2026-10-24.md v0.3 §10-§11 (S1); BUILD_SPEC_anchor_render_2026-10-26.md §A.
+PLAN_cold_start_context_reduction_2026-10-24.md (private, not shipped) v0.3 §10-§11 (S1); BUILD_SPEC_anchor_render_2026-10-26.md (private, not shipped) §A.
 
 Today session_anchor.sh cats NEOCORTEX/MANIFEST.json and STATUS.md up to 64 Ki characters each. This helper replaces that
 with a view that is smaller and cannot lose the part the owner marked as binding:

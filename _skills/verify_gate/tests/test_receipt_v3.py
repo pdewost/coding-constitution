@@ -1,4 +1,4 @@
-"""receipt-v3 (PLAN_verify_gate_receipt_v3_2026-11-13.md v0.4, §3 T1-T19): a receipt proves what was reviewed.
+"""receipt-v3 (PLAN_verify_gate_receipt_v3_2026-11-13.md (private, not shipped) v0.4, §3 T1-T19): a receipt proves what was reviewed.
 
 G3-1 (any later change-set), G3-2 (any number of times) and G3-3 (edits during the review) each have a test here
 (T3, T7, T2). Their 0.4.0 comparison runs use 0.4.0's own v1 verdict and v1 attestation; they are recorded by
@@ -447,7 +447,7 @@ def test_package_sha_is_derived_not_stored(tmp_path):
     assert [f["path"] for f in data["files"]] == sorted(f["path"] for f in data["files"])
 
 
-# ---------------------------------------------------------------- s329 fixes (NOTE_triage_s329_..._2026-11-14.md)
+# ---------------------------------------------------------------- s329 fixes (NOTE_triage_s329_..._2026-11-14.md (private, not shipped))
 # Each test was written before its fix and recorded RED on the s329-pinned tree.
 
 def _produce(tmp_path, paths, tag):
@@ -595,7 +595,7 @@ def test_s520_m2_produce_reports_a_failed_receipt_write(tmp_path):
 
 
 def test_s519_f1_produce_unissuable_pass_keeps_exit_0_and_says_why(tmp_path):
-    """s519 F1, founder card 11-26 "Keep exit 0, fix wording": a PASS that cannot earn a receipt (here unanchored:
+    """s519 F1, founder ruling 2026-11-26: a PASS that cannot earn a receipt (here unanchored:
     orchestrator == producer) keeps exit 0, as the CLI (F-5) and t10_produce pin, but the reason is reported."""
     proj = _proj(tmp_path)
     paths = _files(proj)

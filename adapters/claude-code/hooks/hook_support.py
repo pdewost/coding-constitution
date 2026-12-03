@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """hook_support.py — two small services shared by the L1 hooks.
 
-PLAN_hooks_outcome_tamper_loopbound_2026-10-05.md §3 H0 and H4c.
+PLAN_hooks_outcome_tamper_loopbound_2026-10-05.md (private, not shipped) §3 H0 and H4c.
 
 1. log_error(hook, exc): every hook swallows its own exceptions (S4-25: "every error path is
    fail-open ... the same property that makes lockout impossible makes death invisible"). From now
@@ -100,7 +100,7 @@ def recent_error_count(hours: int = 24, root: Path = ROOT) -> int:
         return 0
 
 
-# §3a (PLAN v0.7, founder ruling 2026-10-06, option A): H4c is THE guarantee, so the inventory is COMPLETE
+# §3a (PLAN v0.7, founder ruling 2026-10-06): H4c is THE guarantee, so the inventory is COMPLETE
 # over the protected trees — every file of any kind and every directory MODE (B2-31, B2-33), symlinks by
 # their target. The only exclusions, each justified because nothing in the governor executes or imports
 # them (to make a hook run one, settings.json or a hook must change, and that change is reported):
@@ -236,7 +236,7 @@ def integrity_report(root: Path = ROOT) -> list:
         return [f"integrity check FAILED ({type(exc).__name__}): the governor could not be compared"]
 
 
-# --- GF-1 (PLAN_constitution_governed_fixes_s117 v0.8): the receipt checker under the governor, run from its approved bytes -------
+# --- GF-1 (PLAN_constitution_governed_fixes_s117 (private, not shipped) v0.8): the receipt checker under the governor, run from its approved bytes -------
 # `_skills/verify_gate/scripts` is in _TREES, so a change to any of its files shows in integrity_report(). Both Stop hooks
 # load `receipt.py` and every module it imports from that folder with vg_load(): each module's exact bytes (and mode)
 # are checked against the approved list and EXECUTED FROM THOSE BYTES, never through the importer (a planted

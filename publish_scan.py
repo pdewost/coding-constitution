@@ -1,7 +1,7 @@
 #!/usr/bin/env python3.12
 """publish_scan.py — the §4 pre-publish hard gate, as code.
 
-PROTOCOL_publish_regime §4 requires a PII/secrets scan before ANY public push, with
+PROTOCOL_publish_regime (private, not shipped) §4 requires a PII/secrets scan before ANY public push, with
 ZERO hits, "because public history is forever". Until 2026-08-25 that gate lived only
 as a paragraph telling a human to run some greps — the exact prose-without-mechanism
 shape this regime spent nine review rounds learning not to trust. This is the gate.
