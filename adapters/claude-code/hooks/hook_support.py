@@ -115,7 +115,10 @@ _SINGLE_FILES = (".claude/settings.json", ".claude/settings.local.json",
                  "governance/machine_config.yaml", "governance/routing_policy.yaml",
                  # D-2 (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped), P1b): the Governance charter and its duties
                  # list are governed data like the policy files: an edit is reported until re-approved on a card.
-                 "governance/GOVERNANCE_CHARTER.md", "governance/GOVERNANCE_DUTIES.md")
+                 "governance/GOVERNANCE_CHARTER.md", "governance/GOVERNANCE_DUTIES.md",
+                 # Founder ruling 2026-12-03: the workspace CLAUDE.md, named governed in
+                 # charter §2.1 since 2026-11-19 but watched by no hash until now.
+                 "CLAUDE.md")
 _PARENT_DIRS = (".claude", "governance", "governance/adapters")
 
 

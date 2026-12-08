@@ -348,7 +348,7 @@ redactions:
     replacement: "the same file name, followed by '(private, not shipped)'"
     why: "Same class as R50. (2026-12-03)"
   - id: R51
-    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (8 sites)"
+    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (9 sites; v0.17.0 adds one, the governed-file comment of hook_support.py)"
     replacement: "founder ruling <date>"
     why: "Private provenance; the rule text stays. (2026-12-03)"
   - id: R51b

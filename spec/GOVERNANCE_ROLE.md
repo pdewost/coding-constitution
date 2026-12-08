@@ -31,9 +31,10 @@ Each power acts within a decision the owner recorded (a decision card, a recorde
 - **Allocate reviews and budget.** It picks the reviewer for each requested review, launches it and records its cost. Each
   allocation names the owner's authorising decision and the allowance it read.
 - **Grant slots.** An exclusive grant on a shared stateful resource (a canonical database write, a long heavy run, a
-  service restart): numbered, given as GO, closed by an END line with start and end times.
+  service restart): numbered, given as a GO line, closed by an END line with start and end times (forms in Channels).
 - **Custody of review artefacts.** Only Governance removes review folders and their snapshots, and only after the owner's
-  word: a dry run first, one operation per consent. Any other session asks Governance, naming the exact paths.
+  word: a dry run first, one operation per consent. Any other session asks Governance (an ASK line, answered by an ANSWER
+  line; a message too where the harness has C-MSG), naming the exact paths.
 - **Shared-file discipline.** Shared logs are appended to; a structured index (JSON) is rewritten only by a round-trip that
   keeps every entry. Governance rotates the shared files it owns; a session whose own file overflows asks Governance.
 - **Verify successions.** When a role hands over, Governance checks the handoff file and its sha256 and the successor at
@@ -47,6 +48,7 @@ Each power acts within a decision the owner recorded (a decision card, a recorde
 
 - Governance drafts rules; the owner rules.
 - A relayed approval ("the owner said X", passed on by another session) is checked at its source before anyone acts on it.
+  A relay is recorded as a RELAY line, a short paraphrase, never the message's content.
 - Budget beyond the recorded allowances needs the owner.
 - For Governance's own plans and charter, the owner picks the reviewer.
 - Governance approves nothing in its own charter or its own work.
@@ -59,6 +61,61 @@ The role is held by a dedicated session chained by handoff, by the owner by hand
 action on the owner's recorded decision. An acting session records `ACTING for Governance: <action>, <decision ref>`. No
 session appoints itself.
 
+## Channels and capabilities
+
+Harnesses differ in what a session can do. This section names each capability the dialog uses and the form the dialog takes
+with it and without it. No rule here depends on a vendor.
+
+| Capability | Used for | With it | Without it |
+|---|---|---|---|
+| C-LIST: list live sessions, archived included | The two-source rule (source 2); the successor's title check; listing the sub-sessions a closing holder started | Read the list, with its clock time | Source 2 is the owner's word, recorded as `source 2: owner <time>`; until it is recorded the role is SOURCE-2 PENDING. Sub-sessions: the closing holder lists them from its own record, or the owner names them |
+| C-MSG: deliver a message to another session | START, GO, END, ASK, ANSWER and RELAY notices; the TAKEN OVER notice (only to the predecessor and to holders of an open item naming the role) | Write the record line, then send the message | Write the record line only; the receiver reads the live record at each turn start; the owner carries anything urgent by hand |
+| C-ASK: put a question to the owner and get the answer in the session | Every "the owner rules", successor launches, archives | Ask; record the answer as an OWNER line | The owner answers wherever they work; the session that acts records the OWNER line before acting |
+| C-SPAWN: start a session | Successor launch on the owner's word | The outgoing holder starts it | The owner opens it and types `cold start` |
+| C-NAME: set a session's title | The successor's title carries its id | Set it | The title lives in the TAKEN OVER line only |
+| C-ARCHIVE: close another session | Retiring a predecessor; archives the owner asked for | Close it, then record an ARCHIVED line | The owner closes it; whoever records the decision writes the line |
+
+**Record first.** The record line is the authoritative copy of a dialog act; a message is a notice of it. A message with no
+line is UNRECORDED, not void: its sender writes the line in the same turn, and a receiver acts on it only once the line exists
+or the owner confirms it.
+
+**SOURCE-2 PENDING.** A two-source state, not a `role-status` output (the script's UNKNOWN keeps its own meaning: unreadable
+evidence). While a role is SOURCE-2 PENDING, no one starts a holder for it and Governance gives no slot GO; reads and drafting
+go on. It lifts when `source 2: owner <time>` is recorded. The owner's word holds for the session that recorded it until the
+holder or the owner changes; a new session asks again.
+
+**Waiting without messages.** A requester writes its START or ASK line and ends its turn; it resumes at its next turn start
+by reading the record, or on the owner's word. Governance reads the live record at each turn start and answers every START
+and ASK that has no answer line.
+
+**Governance as holder.** When Governance runs a slot itself, it writes START and END; no GO is needed, and the run is not
+UNRECORDED for lacking one. Governance never writes END ACCEPTED for its own run (see Limits); acceptance is an OWNER line,
+or the END stands unaccepted.
+
+**Where the lines go.** START, ASK and their answers go in Governance's journal. Every session may append to that one file,
+append-only, in the forms below only. Other acts go in the journal of the writer's own project.
+
+**Forms.** `<stamp>` is `yyyy-mm-dd hh:mm:ss ZONE`, the zone named in the charter; a line with no zone, or with an unexpanded
+template, is invalid, and its writer appends a corrected line instead of rewriting it. Every line carries the writer's
+`<title> [<id>]`. `<n>` is the slot number; `<ref>` is the stamp of the line answered.
+
+| Act | Writer | Record line |
+|---|---|---|
+| TAKEN OVER | new holder | `<stamp> <title> [<id>]: TAKEN OVER <role> from <handoff file or none>` |
+| TAKEN OVER notice | the receiver, if it records it | `<stamp> <title> [<id>]: TAKEN OVER received from <title> [<id>]: <role>` (`role-status` skips it; with C-MSG it may stay a message) |
+| START | any session | `<stamp> <title> [<id>]: SLOT START <resource>: <what>, <expected minutes>` |
+| GO | Governance | `<stamp> <title> [<id>]: SLOT <n> GO to <title>: <conditions>, answers <ref>` |
+| AMENDED GO | Governance, before the run starts | `<stamp> <title> [<id>]: SLOT <n> GO AMENDED: <what changed>` |
+| END | slot holder | `<stamp> <title> [<id>]: SLOT <n> END <GREEN or RED>: <start>-<end>, exit <code>, "<summary line>"` |
+| END ACCEPTED | Governance, never for its own run | `<stamp> <title> [<id>]: SLOT <n> END ACCEPTED <GREEN or RED>: <what red means, if red>` |
+| END REFUSED | Governance | `<stamp> <title> [<id>]: SLOT <n> END REFUSED: <what evidence is missing>` |
+| ASK | any session | `<stamp> <title> [<id>]: ASK Governance: <action>, <exact paths>` |
+| ANSWER | Governance | `<stamp> <title> [<id>]: ANSWER <ref>: <GO or DECLINED>, <decision ref>` (a slot START is answered by GO) |
+| RELAY | any session | `<stamp> <title> [<id>]: RELAY from <source>, <time>: <short paraphrase>` (never the message's content) |
+| OWNER | the session the owner answered | `<stamp> <title> [<id>]: OWNER <time>: <decision, short>` |
+| ARCHIVED | the session that closed it, or the recorder | `<stamp> <title> [<id>]: ARCHIVED <title> [<id>]: <decision ref>` |
+| ACTING | a session on the owner's card | `<stamp> <title> [<id>]: ACTING for Governance: <action>, <decision ref>` |
+
 ## Vacancy
 
 When the role is not HELD (no session holds it on the record), a session that meets a Governance duty asks the owner:
@@ -70,8 +127,11 @@ owner; the outgoing holder of a role launches its successor on the owner's word 
 and routine reads wait, and the next holder catches up from the ledgers.
 
 Two-source rule (added by this spec; a charter written before it may not carry it). Before stating who holds a role, read
-both sources, each with its clock time: the record (`handoff_resolve.py role-status <role>`) and the harness's live session
-list, archived sessions included. When they agree: HELD, send to the holder; OPEN, the owner starts the next holder;
+both sources, each with its clock time: the record (`handoff_resolve.py role-status <role>`) and, as source 2, the harness's
+live session list, archived sessions included, where the harness has one (C-LIST); else the owner's word, recorded as
+`source 2: owner <time>`; until then the role is SOURCE-2 PENDING (see Channels): no holder starts and no slot GO is given.
+When they agree: HELD, write to the holder (a record line; a message too where the harness has C-MSG); OPEN, the owner
+starts the next holder;
 CONFLICT, UNRESOLVED or UNKNOWN, the owner rules. The record lags: a holder that has not yet written its TAKEN OVER line
 reads OPEN while it runs, and a role may read HELD by a session that is archived or absent. When the two disagree, say so
 (record lag) and let the owner decide before anyone starts another holder; never pick one source over the other.
@@ -86,7 +146,8 @@ Each holder records its takeover as one line of its project's JOURNAL, in the fo
 `<title> [<id>]: TAKEN OVER <role> from <handoff file | none>` (a leading date-time stamp is allowed). Other wordings may
 read OPEN or UNRESOLVED.
 
-A first holder, named by the owner, in a workspace with no record yet (both scripts are in the kit's `adapters/claude-code/`):
+A first holder, named by the owner, in a workspace with no record yet (both scripts are plain Python 3, standard library
+only, and run under any harness; they ship in the kit's `adapters/claude-code/` for historical reasons):
 1. `neocortex_manifest.py --init <workspace>/governance` gives the folder its `NEOCORTEX/` state.
 2. `handoff_resolve.py name <role> --new-role` prints the handoff path the role will use.
 3. Write `<title> [<id>]: TAKEN OVER <role> from none`; `role-status <role>` then reads HELD.
@@ -105,7 +166,9 @@ A first holder, named by the owner, in a workspace with no record yet (both scri
 
 The role record is advisory and human-backed. No shared server hosts an exclusive lock, so a session that ignores the
 record can still act, and an impersonated TAKEN OVER line is not detected. The owner's recorded decision is the
-enforcement.
+enforcement. The dialog's record-first rule and "read the record at each turn start" are requests to sessions; on a harness
+without hooks nothing checks that a line was written or read; a START or ASK left without an answer is found by Governance's
+turn-start read (charter, Powers) or by the owner.
 
 ## Glossary
 
@@ -122,6 +185,13 @@ enforcement.
 - **HELD**: the `role-status` state meaning the record names a current holder.
 - **VERIFY-GATE**: the `spec/POLICY_CORE.md` principle that whoever produces a thing does not validate it.
 - **GO / END**: the two lines that open and close a slot.
+- **C-LIST, C-MSG, C-ASK, C-SPAWN, C-NAME, C-ARCHIVE**: the harness capabilities the dialog uses (Channels): list sessions,
+  message a session, ask the owner, start a session, set a title, close a session.
+- **record line**: the journal line that is the authoritative copy of a dialog act.
+- **notice**: a message that tells a session about a record line; it is not the act.
+- **UNRECORDED**: a message whose record line is not yet written; no one acts on it until the line exists or the owner confirms.
+- **SOURCE-2 PENDING**: a role whose second source (the session list, or the owner's word) is not yet read; no holder starts
+  and no slot GO is given.
 
 ## Provenance
 

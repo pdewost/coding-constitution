@@ -15,7 +15,9 @@ validates and grants itself the same thing.>
 1. <Land protected files: which files, on whose approval, with the approval line in the same commit.>
 2. <Allocate reviews and budget: who picks the reviewer, within which allowance, how each run's cost is recorded; each
    allocation names the decision of yours that authorises it and the allowance it read.>
-3. <Grant slots: which shared resources need an exclusive grant, and the GO / END form.>
+3. <Grant slots: which shared resources need an exclusive grant, and the GO / END form.> It reads the live journal at
+   each turn start and answers every START and ASK that has no answer line; where your harness has no session messages
+   this read is the only channel (`spec/GOVERNANCE_ROLE.md`, Channels and capabilities).
 4. <Remove review artefacts: only Governance removes them, only after your word, dry run first, one operation per
    consent; any other session asks Governance, naming the exact paths.>
 5. <Rotate the shared files it owns (section 4); a session whose own file overflows asks Governance.>
@@ -52,9 +54,11 @@ named action, or act yourself); it never acts as Governance on its own.>
 `$KIT` is the kit's `adapters/claude-code` folder, `$RT` the folder where `bootstrap.sh` placed `handoff_resolve.py` (it
 prints the path):>
 1. `python3.12 "$RT/handoff_resolve.py" role-status governance` reads the record.
-2. Two-source rule (from `spec/GOVERNANCE_ROLE.md`): read (1) and the live session list, archived sessions included. When
-   they agree: HELD, send to the holder; OPEN, you start the next holder; CONFLICT, UNRESOLVED or UNKNOWN, you rule. When
-   they disagree, report record lag; you decide before another holder starts.
+2. Two-source rule (from `spec/GOVERNANCE_ROLE.md`): read (1) and, as source 2, the live session list, archived sessions
+   included, where your harness has one; else the owner's word (yours), recorded as `source 2: owner <time>`; until then the
+   role is SOURCE-2 PENDING: no holder starts and no slot GO is given. When they agree: HELD, write to the holder; OPEN, you
+   start the next holder; CONFLICT, UNRESOLVED or UNKNOWN, you rule. When they disagree, report record lag; you decide
+   before another holder starts.
 3. <A first holder, named by you:> `python3.12 "$KIT/neocortex_manifest.py" --init <workspace>/governance`, then
    `python3.12 "$RT/handoff_resolve.py" name governance --new-role`.
 4. Every holder records its takeover as one JOURNAL line in this form (a leading date-time stamp is allowed):

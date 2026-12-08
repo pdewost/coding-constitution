@@ -526,6 +526,15 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   write-guard's deny messages (the test that reads one follows it). Real session ids left in resolver test fixtures are
   replaced by synthetic ones; test fixtures otherwise keep their names, titles and times as test data. Rules R50-R52 in
   `redaction_map.yaml`. No change in hook or verify_gate behaviour.
+- **Release v0.17.0** (2026-12-08): the Governance dialog without a vendor. `spec/GOVERNANCE_ROLE.md` gains a section,
+  "Channels and capabilities": six harness capabilities (list sessions, message a session, ask the owner, start, name and
+  close a session), what the dialog does without each, and one record form per dialog act (slot START, GO, END, ASK and
+  its ANSWER, RELAY, OWNER, ARCHIVED and others). The journal line is the authoritative copy of an act; a message with no
+  line is unrecorded until its line is written. Without a live session list, the two-source rule's second source is the
+  owner's word, and the role is SOURCE-2 PENDING until it is recorded. The charter template follows, and Governance reads
+  the journal at each turn start. Documented, not enforced: nothing checks that a line was written. One hook change: the
+  tamper check of `hook_support.py` also watches the workspace root's `CLAUDE.md`, so a workspace that has one sees it
+  reported once ("NOT IN the approved list") until `hook_support.py --write-approved` is run. No change in verify_gate behaviour.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.
