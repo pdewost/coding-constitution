@@ -25,6 +25,8 @@ forbidden_windows:
     blocks: [large extraction, vectorization, bulk database writes]
     pre_check: "<command to check if the background task is currently running>"
     enforcement: "L1 PreToolUse deny hook (Phase 3) — match extraction commands, check clock"
+# Optional: the zone the windows above are stated in, for a machine that travels. Without it, the machine's own clock.
+# window_timezone: "<IANA zone name>"
 
 ports:
   # Services running locally on this machine

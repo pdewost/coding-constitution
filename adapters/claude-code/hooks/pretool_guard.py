@@ -2182,7 +2182,19 @@ def forbidden_window() -> 'str | None':
     text = _safe_read(ROOT, ("governance", "machine_config.yaml"))
     if text is None:
         return "UNREADABLE"          # Seat B B-20: the caller ASKS instead of silently allowing
-    now = datetime.datetime.now()
+    # The windows are stated in `window_timezone:`, not on a clock that travels: launchd keeps firing the
+    # nightly on the home zone while the Mac's clock follows the traveller. No key = the Mac's own clock, as before. A key
+    # that names no loadable zone = UNREADABLE (the caller ASKS), never a silent fall back to the wrong clock.
+    zone = re.search(r'^window_timezone:[ \t]*(.*)$', text, re.M)
+    if zone:
+        name = re.sub(r'\s+#.*$', '', zone.group(1)).strip().strip('"\'')
+        try:
+            import zoneinfo
+            now = datetime.datetime.now(zoneinfo.ZoneInfo(name))
+        except Exception:
+            return "UNREADABLE"
+    else:
+        now = datetime.datetime.now()
     cur = now.hour * 60 + now.minute
     for m in re.finditer(r'window:\s*"(\d{2}):(\d{2})-(\d{2}):(\d{2})"', text):
         start = int(m.group(1)) * 60 + int(m.group(2))
@@ -2236,7 +2248,8 @@ def _deny_checks(cmd: str, cwd: str) -> None:
     if window == "UNREADABLE":
         ask("GUARD ERROR (H0, DENY-WINDOW): governance/machine_config.yaml could not be read, so the "
             "forbidden extraction window cannot be checked for this extraction/vectorization command. "
-            "Approve only if no forbidden window applies now.")
+            "Approve only if no forbidden window applies now. (A window_timezone that names no known zone "
+            "gives this same message.)")
     if window:
         deny(f"DENY-WINDOW (machine_config.yaml): extraction/vectorization is "
              f"forbidden during {window}. Defer or "

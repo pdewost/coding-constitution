@@ -348,8 +348,8 @@ redactions:
     replacement: "the same file name, followed by '(private, not shipped)'"
     why: "Same class as R50. (2026-12-03)"
   - id: R51
-    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (9 sites; v0.17.0 adds one, the governed-file comment of hook_support.py)"
-    replacement: "founder ruling <date>"
+    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (11 sites; v0.17.0 adds one, the governed-file comment of hook_support.py; v0.18.0 adds two, a comment of handoff_resolve.py)"
+    replacement: "founder ruling <date>; in one comment of handoff_resolve.py, the incident retold without names or times"
     why: "Private provenance; the rule text stays. (2026-12-03)"
   - id: R51b
     pattern: "a private log time with a card title in a resolver comment"
@@ -360,13 +360,17 @@ redactions:
     replacement: "an invented title of the same shape"
     why: "Same class as R51. (2026-12-03)"
   - id: R51d
-    pattern: "real session ids and short hashes in resolver test fixtures (8 sites)"
-    replacement: "synthetic values ([aaaa01], _aaaa03, sha aaaaaa04, ...)"
+    pattern: "real session ids, short hashes and a decision id in resolver test fixtures (10 sites; v0.18.0 adds two)"
+    replacement: "synthetic values ([aaaa01], _aaaa03, sha aaaaaa04, EXAMPLE-1, ...)"
     why: "The tests never read the value. (2026-12-03)"
   - id: R52
     pattern: "an id, option letter or quoted title after the words founder ruling (18 lines, and the test that reads one of them)"
     replacement: "founder ruling <date>, or founder ruling"
     why: "Private review ids; the L0 write-guard's deny messages now name the ruling without a review id. (2026-12-03)"
+  - id: R53
+    pattern: "the guard of handoff_resolve.py that requires a private budget script in a Governance handoff: its setting, its test and its message (3 sites)"
+    replacement: "the same guard, switched off (BUDGET_ROLES = set()), for a script you name in BUDGET_SCRIPT"
+    why: "The kit does not ship that script, so the check would refuse an adopter's Governance handoff that does not name it. (v0.18.0)"
 
 # Deliberate, reviewed hits that the §4 gate is configured to allow. Anything not
 # listed in publish_scan.py's EXCEPTIONS fails the gate.

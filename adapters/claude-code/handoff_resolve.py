@@ -70,6 +70,25 @@ MANIFEST_FROM = dt.datetime(2026, 11, 26, 0, 0, tzinfo=UTC)    # founder ruling 
 COVERAGE_EXCLUDE = {"STATUS.md", "JOURNAL.md", "COLD_START.md", "DANGER_MAP.md", "CAPABILITY_RADAR.md", "TODO.md",
                     "BUG_HISTORY.md"}  # standing files, as PROJECT-A scripts/neocortex_health.py COVERAGE_EXCLUDE
 CLOCK_RE = re.compile(r"\b(?:[01]\d|2[0-3]):[0-5]\d\b")
+OWED_FROM = dt.datetime(2026, 12, 9, 3, 0, tzinfo=UTC)         # founder ruling 2026-12-09: an Open-items
+                                     # bullet naming something owed (a card, a ruling) carries `Checked HH:MM <source>`,
+                                     # re-read at close; checked only on handoffs stamped from here on. Evidence:
+                                     # a handoff listed as owed two cards already ruled the day before
+                                     # (the project's journal said so), copied unchecked from a draft.
+BUDGET_FROM = dt.datetime(2026, 12, 11, 6, 0, tzinfo=UTC)       # optional text check, off here: the Cold start of
+                                     # a role in BUDGET_ROLES must contain the name in BUDGET_SCRIPT.
+                                     # To switch it on: BUDGET_ROLES = {"governance"}, BUDGET_SCRIPT = the
+                                     # file name of your script, BUDGET_FROM = the UTC time it starts.
+BUDGET_ROLES, BUDGET_SCRIPT = set(), ""
+CARRY_FROM = dt.datetime(2026, 12, 11, 7, 0, tzinfo=UTC)        # founder 2026-12-11: a governance handoff
+                                     # answers each top-level Open item of the handoff it supersedes with `P<n> CARRIED|DONE|
+                                     # DROPPED <reason>`. Evidence: an owed founder card and a peer request each dropped out of
+                                     # the Open items between two handoffs and stayed unanswered for days.
+CARRY_ROLES = {"governance"}
+CARRY_RE = re.compile(r"^\s*(?:[-*]\s+)?P(\d{1,6})\s+(CARRIED|DONE|DROPPED)\b[\s:,-]*(.*)$")
+OWED_RE = re.compile(r"\b(?:owed|owes|owing|cards?|rulings?)\b", re.I)
+CHECKED_RE = re.compile(r"\bChecked\b[^\n]*?\b(?:[01]\d|2[0-3]):[0-5]\d\b")
+ITEM_RE = re.compile(r"^(?:[-*]|\d+[.)])\s")
 ARCHIVE_DEPTH = 3                    # §10.3
 MAX_LIST = 10
 MAX_WARN = 6
@@ -430,8 +449,11 @@ def _resolved(r, roles, refused, root, now, budget=COLD_CAP):
     whole = cold is not None and _blen(_cut(_clean_block(cold), budget)) == _blen(_clean_block(cold))
     # P5 (PLAN_cold_start_token_floor (private, not shipped) §8): the Cold start section is quoted whole below, so the successor reads the
     # file from "## State at close" on instead of reading the section twice; a missing or cut section keeps the full read.
-    read = ("Read that file from its \"## State at close\" heading to the end with the Read tool (its Cold start section "
-            "is quoted whole below; do not read it again)" if whole else "Read that file IN FULL with the Read tool")
+    # P5.1 (2026-12-10): give the Read tool's offset, since 14 successors given the heading alone still read the whole file.
+    sline = next((i for i, ln in enumerate(text.splitlines(), 1) if SECTIONS[1][1].match(ln)), None) if whole else None
+    read = ("Read that file with the Read tool at offset=%d (its \"## State at close\" heading) to the end; its Cold "
+            "start section is quoted whole below, so do not read lines 1-%d" % (sline, sline - 1)
+            if sline else "Read that file IN FULL with the Read tool")
     head[-1] = ("Do this first: (1) %s; (2) %s; (3) follow its \"## Cold start\" section, quoted verbatim below."
                 % (PREFLIGHT, read))
     head += r.warnings[:MAX_WARN] + _refused_lines([], r.refused + refused)
@@ -594,6 +616,30 @@ def manifest_gaps(nc):
     return out
 
 
+def _carry_gaps(prev_path, opened):
+    """Carry-over (CARRY_FROM): each top-level Open item of the superseded handoff needs a `P<n> CARRIED|DONE|DROPPED` line here;
+    DROPPED needs a reason. An unreadable predecessor is a problem, never a pass (vacuous-check discipline)."""
+    try:
+        prev = safe_read(prev_path).decode("utf-8", errors="replace")
+    except Exception as exc:                                    # noqa: BLE001
+        return ["carry-over: the superseded handoff is unreadable (%s)" % _refusal(exc)]
+    prev_open = _section(prev, SECTIONS[2][1]) or ""
+    items = [ln for ln in prev_open.split("\n") if ITEM_RE.match(ln)]
+    seen = {}
+    for ln in opened.split("\n"):
+        m = CARRY_RE.match(ln)
+        if m:
+            seen[int(m.group(1))] = (m.group(2), m.group(3).strip())
+    out = []
+    for i, ln in enumerate(items, 1):
+        got = seen.get(i)
+        if got is None:
+            out.append("carry-over: predecessor Open item P%d has no `P%d CARRIED|DONE|DROPPED <reason>` line: %s" % (i, i, _clean(ln, 70)))
+        elif got[0] == "DROPPED" and not got[1]:
+            out.append("carry-over: P%d DROPPED with no reason" % i)
+    return out
+
+
 def check_file(path, now=None):
     """§10.5: problems with the handoff the closer just wrote ([] = conforming)."""
     now = _now(now)
@@ -606,7 +652,7 @@ def check_file(path, now=None):
     role, stamp = k[1], k[2]
     if stamp > now + FUTURE:
         return ["stamp in the future (read the clock: `date -u +%Y-%m-%d_%H%M`)"]
-    problems = []
+    problems, prev_path, sup = [], None, None               # sup: also read below for a file outside NEOCORTEX/
     nc = os.path.dirname(os.path.abspath(path))
     if os.path.basename(nc) != "NEOCORTEX":
         problems.append("not at the top level of a NEOCORTEX/ folder")
@@ -629,6 +675,8 @@ def check_file(path, now=None):
             problems.append("not the role's newest handoff: %s is newer" % newer[0].name)
         want = older[0].name if older else "none"
         sup = _supersedes(text)
+        if sup and older and os.path.basename(sup) == want:
+            prev_path = older[0].path                           # top level or _archive/: an archived predecessor stays readable
         if sup is None:
             problems.append("no `Supersedes:` line (line 3; `name` prints it)")
         elif os.path.basename(sup) != want:
@@ -642,11 +690,23 @@ def check_file(path, now=None):
         cold = _section(text, SECTIONS[0][1])
         if cold is not None and _blen(cold) > COLD_CAP:
             problems.append("Cold start section is %d B, over the 4,000 B cap" % _blen(cold))
+        if cold is not None and role in BUDGET_ROLES and stamp >= BUDGET_FROM and not (BUDGET_SCRIPT and BUDGET_SCRIPT in cold):
+            problems.append("Cold start does not name your budget script %s (BUDGET_SCRIPT): "
+                            "add the step that runs it" % BUDGET_SCRIPT)
         state = _section(text, SECTIONS[1][1])
         if state is not None and stamp >= STATE_TIME_FROM:
             for ln in state.split("\n"):
                 if ln.startswith(("- ", "* ")) and not CLOCK_RE.search(ln):
                     problems.append("State at close bullet with no read time (HH:MM): %s" % _clean(ln, 80))
+        opened = _section(text, SECTIONS[2][1])
+        if (opened is not None and role in CARRY_ROLES and stamp >= CARRY_FROM and sup and os.path.basename(nc) == "NEOCORTEX"
+                and os.path.basename(sup) != "none"):
+            problems += _carry_gaps(prev_path or os.path.join(nc, os.path.basename(sup)), opened)
+        if opened is not None and stamp >= OWED_FROM:
+            for ln in opened.split("\n"):
+                if ITEM_RE.match(ln) and OWED_RE.search(ln) and not CHECKED_RE.search(ln):
+                    problems.append("Open item names something owed with no `Checked HH:MM <source>` re-read at close: %s"
+                                    % _clean(ln, 80))
     if os.path.basename(nc) == "NEOCORTEX" and stamp >= MANIFEST_FROM:
         problems += manifest_gaps(nc)
     return problems

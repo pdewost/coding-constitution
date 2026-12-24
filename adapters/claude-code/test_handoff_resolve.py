@@ -472,6 +472,33 @@ def test_check_file_state_at_close_read_time(ws):
     assert hr.check_file(str(done), now=later) == []                        # DONE handoffs: sections not required
 
 
+def test_check_file_owed_open_items_need_checked_line(ws):
+    """Founder 2026-12-09: an Open item naming something owed carries `Checked HH:MM <source>`, on handoffs from OWED_FROM."""
+    nc = ws / "governance" / "NEOCORTEX"
+    def chk(p):                                                             # MANIFEST rule (11-26) is not this test's
+        return [m for m in hr.check_file(str(p), now=later) if "MANIFEST" not in m]
+    later = dt.datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
+    timed = "- 10:05 fact `cmd`"
+    stale = "1. owner -> step\n- Holder: founder cards owed: EXAMPLE-1.\n  continuation owed, not an item\n* 2 rulings owed"
+    old = handoff(nc, "legacy", "2026-12-09_0259")                          # before the cut: tolerated
+    old.write_text(old.read_text().replace("- fact `cmd`", timed).replace("1. owner -> step", stale))
+    assert chk(old) == []
+    bad = handoff(nc, "fresh", "2026-12-09_0300")                           # hit: two owed items, no Checked line
+    bad.write_text(bad.read_text().replace("- fact `cmd`", timed).replace("1. owner -> step", stale))
+    msgs = chk(bad)
+    assert len(msgs) == 2 and all("Checked HH:MM" in m for m in msgs)
+    good = handoff(nc, "checked", "2026-12-09_0300")                        # miss: each owed item re-read at close
+    good.write_text(good.read_text().replace("- fact `cmd`", timed).replace(
+        "1. owner -> step", "1. owner -> step\n- Holder: card owed: EXAMPLE-1. Checked 01:30 PROJECT-A JOURNAL.md:120 (no ruling)\n"
+        "2. Owes ruling X. Checked 23:59 JOURNAL.md:9\n- no due item here"))
+    assert chk(good) == []
+    notime = handoff(nc, "notime", "2026-12-09_0300")                       # "Checked" without a clock is not a re-read
+    notime.write_text(notime.read_text().replace("- fact `cmd`", timed).replace(
+        "1. owner -> step", "- card owed. Checked JOURNAL.md:9"))
+    msgs = chk(notime)
+    assert len(msgs) == 1 and "Checked HH:MM" in msgs[0]
+
+
 # --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped) P2a + D-5) ------------------------------------------------
 # One fixture per numbered rule; JOURNAL lines use the shapes found in the live governance JOURNAL (2026-11-19).
 
@@ -943,11 +970,21 @@ def test_rs_time_first_form_negated_or_refused_is_not_a_takeover(ws):
 
 def test_p5_whole_cold_section_reads_from_state_at_close(ws):
     nc = ws / "governance" / "NEOCORTEX"
-    handoff(nc, "governance", "2026-10-26_2330")
+    p = handoff(nc, "governance", "2026-10-26_2330")
     kind, text = ans(ws, ws)
     assert kind == "RESOLVED"
-    assert 'Read that file from its "## State at close" heading to the end' in text
+    want = next(i for i, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if ln == "## State at close")
+    assert "Read that file with the Read tool at offset=%d " % want in text      # P5.1: the exact line, not just the heading
+    assert "do not read lines 1-%d" % (want - 1) in text
     assert "IN FULL" not in text
+
+
+def test_p51_whole_cold_but_no_state_at_close_keeps_full_read(ws):
+    nc = ws / "governance" / "NEOCORTEX"
+    handoff(nc, "governance", "2026-10-26_2330", sections=False)
+    kind, text = ans(ws, ws)
+    assert kind == "RESOLVED"
+    assert "Read that file IN FULL" in text and "offset=" not in text
 
 
 def test_p5_cut_or_missing_cold_section_keeps_full_read(ws):
@@ -955,9 +992,50 @@ def test_p5_cut_or_missing_cold_section_keeps_full_read(ws):
     handoff(nc, "governance", "2026-10-26_2330", cold="- x " * 2000 + "\n")      # over the 4,000 B cap: cut
     kind, text = ans(ws, ws)
     assert kind == "RESOLVED" and "over the 4,000 B cap" in text
-    assert "Read that file IN FULL" in text and "State at close\" heading" not in text
+    assert "Read that file IN FULL" in text and "offset=" not in text
     nc2 = ws / "P" / "NEOCORTEX"
     handoff(nc2, "p", "2026-10-26_2330", cold=None)                                # no Cold start section
     kind, text = ans(ws, ws / "P")
     assert kind == "RESOLVED" and "no \"## Cold start\" section" in text
     assert "Read that file IN FULL" in text
+
+
+# --- 2026-12-24: the carry-over check on archived files (s1049 N-05, s1053 X-1, s1052 R-11) -------------------------------
+
+JAN6 = dt.datetime(2027, 1, 6, tzinfo=UTC)
+
+
+def _pair(ws):
+    nc = ws / "governance" / "NEOCORTEX"
+    a = handoff(nc, "governance", "2027-01-03_0900")
+    return nc, a, handoff(nc, "governance", "2027-01-05_0900", supersedes=a.name)
+
+
+def _carry(p):
+    return [m for m in hr.check_file(str(p), now=JAN6) if "carry-over" in m]
+
+
+def test_an_archived_predecessor_stays_readable_for_the_carry_over_check(ws):
+    nc, a, b = _pair(ws)
+    before = _carry(b)
+    assert before and "P1" in before[0]                                     # the check sees the predecessor's items
+    dest = nc / "_archive" / "2027-01"
+    dest.mkdir(parents=True)
+    a.rename(dest / a.name)
+    assert _carry(b) == before                                              # and still does once it is archived
+
+
+def test_check_of_an_archived_governance_handoff_reports_and_does_not_crash(ws):
+    nc, _, b = _pair(ws)
+    dest = nc / "_archive"
+    dest.mkdir(exist_ok=True)
+    b.rename(dest / b.name)
+    assert any("not at the top level" in m for m in hr.check_file(str(dest / b.name), now=JAN6))
+
+
+def test_an_absurd_item_number_is_a_missing_answer_not_a_crash(ws):
+    _, _, b = _pair(ws)
+    t = b.read_text(encoding="utf-8")
+    assert "## Open items\n" in t
+    b.write_text(t.replace("## Open items\n", "## Open items\n- P" + "9" * 4301 + " DONE\n"), encoding="utf-8")
+    assert any("P1" in m for m in _carry(b))

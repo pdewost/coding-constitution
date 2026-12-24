@@ -530,6 +530,39 @@ def test_seatB_b20_unreadable_policy_asks_for_extraction_commands(ws):
     assert d == "ask" and "machine_config" in why
 
 
+# The window is read in `window_timezone:`, not on the Mac's travelling clock.
+# The fixture zone sits 6 h or more from Paris in both seasons, and each window is now +/- 1 h in ONE of the two zones, so the two
+# clocks can never agree: HIT = deny with the window of the configured zone, MISS = allow with the window of the Mac's zone.
+def _window_around_now(zone):
+    import datetime
+    import zoneinfo
+    now = datetime.datetime.now(zoneinfo.ZoneInfo(zone))
+    h = datetime.timedelta(hours=1)
+    return f"{(now - h):%H:%M}-{(now + h):%H:%M}"
+
+
+_MAC, _HOME, _JOB = "Pacific/Honolulu", "Europe/Paris", "python3 unified_extractor.py --all"
+
+
+@pytest.mark.parametrize("key,window_zone,expected", [
+    (f'window_timezone: "{_HOME}"   # home zone\n', _HOME, "deny"),
+    (f'window_timezone: "{_HOME}"   # home zone\n', _MAC, "allow"),
+    (f"window_timezone: {_HOME}\n", _HOME, "deny"),
+    ("", _MAC, "deny"),                                    # no key: the Mac's own clock, as before
+    ("", _HOME, "allow"),
+    ('window_timezone: "Europe/Nowhere"\n', _MAC, "ask"),  # unknown zone: asks, never falls back silently
+    ("window_timezone:\n", _MAC, "ask"),
+])
+def test_window_is_read_in_the_configured_zone(ws, monkeypatch, key, window_zone, expected):
+    monkeypatch.setenv("TZ", _MAC)
+    (ws / "governance" / "machine_config.yaml").write_text(
+        f'{key}forbidden_windows:\n  - window: "{_window_around_now(window_zone)}"\n')
+    d, why = guard(ws, _JOB)
+    assert d == expected, why
+    if expected == "ask":
+        assert "window_timezone" in why
+
+
 def test_seatB_b22_permission_text_in_a_test_failure_is_still_a_failure(ws):
     t = T().prompt()
     for _ in range(4):

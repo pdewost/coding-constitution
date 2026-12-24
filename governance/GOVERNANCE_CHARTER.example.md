@@ -22,7 +22,7 @@ validates and grants itself the same thing.>
    consent; any other session asks Governance, naming the exact paths.>
 5. <Rotate the shared files it owns (section 4); a session whose own file overflows asks Governance.>
 6. <Verify successions: the handoff file and its sha256, the successor at source, held slots handed over, the successor's
-   title carrying its own id. It launches no successor itself. Retire its own predecessor.>
+   title carrying its own id. It launches no other role's successor. Retire its own predecessor.>
 7. <Budget and portfolio view: what it reads at each start.>
 
 ## 3. Limits
@@ -42,6 +42,8 @@ Governance).>
 ## 5. Holders
 <Who may hold the role: a dedicated session chained by handoff; you by hand; a session acting for one named action on your
 recorded decision, which writes "ACTING for Governance: <action>, <decision ref>". No session appoints itself.>
+<Your way in: how you start a role's successor without the outgoing holder, remotely by which path, or only at the
+machine (`spec/GOVERNANCE_ROLE.md`, The owner's way in).>
 
 ## 6. Vacancy
 <What happens to each power in section 2 while the role is not HELD (who lands, what waits; `spec/GOVERNANCE_ROLE.md`
@@ -56,14 +58,14 @@ prints the path):>
 1. `python3.12 "$RT/handoff_resolve.py" role-status governance` reads the record.
 2. Two-source rule (from `spec/GOVERNANCE_ROLE.md`): read (1) and, as source 2, the live session list, archived sessions
    included, where your harness has one; else the owner's word (yours), recorded as `source 2: owner <time>`; until then the
-   role is SOURCE-2 PENDING: no holder starts and no slot GO is given. When they agree: HELD, write to the holder; OPEN, you
-   start the next holder; CONFLICT, UNRESOLVED or UNKNOWN, you rule. When they disagree, report record lag; you decide
+   role is SOURCE-2 PENDING: no holder starts and no slot GO is given. When they agree: HELD, write to the holder; OPEN, the
+   next holder starts on your word; CONFLICT, UNRESOLVED or UNKNOWN, you rule. When they disagree, report record lag; you decide
    before another holder starts.
 3. <A first holder, named by you:> `python3.12 "$KIT/neocortex_manifest.py" --init <workspace>/governance`, then
    `python3.12 "$RT/handoff_resolve.py" name governance --new-role`.
-4. Every holder records its takeover as one JOURNAL line in this form (a leading date-time stamp is allowed):
-   `<title> [<id>]: TAKEN OVER governance from <handoff file | none>`; a first holder writes `none`. Other wordings may read
-   OPEN or UNRESOLVED.
+4. Every holder records its takeover as one JOURNAL line in this form, the leading `- ` included (stamp in UTC, CET or CEST):
+   `- <stamp> Governance <d mon> [<id>]: TAKEN OVER governance from <handoff file | none>` (`<d mon>`: day and three-letter
+   month, with ` - 2` for a second session that day); a first holder writes `none`. Other wordings may read VACANT, OPEN or UNRESOLVED.
 
 ## 8. Honest limit
 <State what this charter cannot enforce. The shipped default: the role record is advisory; a session that ignores it can

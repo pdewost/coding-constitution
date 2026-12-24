@@ -535,6 +535,24 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   the journal at each turn start. Documented, not enforced: nothing checks that a line was written. One hook change: the
   tamper check of `hook_support.py` also watches the workspace root's `CLAUDE.md`, so a workspace that has one sees it
   reported once ("NOT IN the approved list") until `hook_support.py --write-approved` is run. No change in verify_gate behaviour.
+- **Release v0.18.0** (2026-12-24): the owner's way in, and stricter handoff checks. `spec/GOVERNANCE_ROLE.md` asks each
+  workspace to keep one way for the owner to start any role's successor without the outgoing holder, remotely where the
+  setup allows it and otherwise at the machine; the charter names it, one start a month proves it, and a change of the
+  harness or of the remote access voids the proof. When a holder is gone without a new handoff, the successor writes a
+  recovery handoff and takes over that one. Documented, not enforced. The takeover line is now given in full: the leading
+  `- ` and a title made of the role and the day are needed for `role-status` to read it. `handoff_resolve.py check` refuses
+  two more things among the top-level Open items of an ACTIVE handoff: an item with one of the words owed, owes, owing, card
+  or ruling and no `Checked HH:MM` on its line (stamps from 2026-12-09 03:00 UTC; any time after the word `Checked` on that
+  line passes, so name the source too), and, for the Governance role, an item of the superseded handoff with no
+  `P<n> CARRIED|DONE|DROPPED` line (stamps from 2026-12-11 07:00 UTC; DROPPED needs a reason). A third check, that a handoff
+  names your budget script, ships switched off (`BUDGET_ROLES`, `BUDGET_SCRIPT`). When a handoff's Cold start section fits
+  whole and the file has a State at close section, the resolver gives the line to read the file from; otherwise it asks for the
+  whole file. Known limits: `role-status` reads journal sentences, so a takeover line that gives a path or quotes instead of
+  the bare file name, or a session id with a space, reads OPEN, and two sessions under one title read HELD; the role file
+  says what to write and to check a state in doubt with the owner. For extraction commands, the command guard reads its
+  forbidden windows in the zone of a top-level `window_timezone` key in `machine_config.yaml`; without that key it uses the
+  machine's clock, as before, and a zone it does not know makes it ask. Rule R53 in `redaction_map.yaml` (3 places); R51 now
+  covers 11 places, R51d 10.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.
