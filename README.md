@@ -557,6 +557,17 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
 - **Release v0.19.0** (2026-12-29): how to ship, on one page. New `spec/SHIP_ONE_PAGE.md`, for any project that people use:
   four steps (build, test and install on staging, look, go live), seven rules, and what may go on while the owner is away.
   Descriptive, not enforced: no hook reads it. No change in hook, script or verify_gate behaviour.
+- **Release v0.20.0** (2026-12-29): promises are handed over, and two hooks wait less. `handoff_resolve.py check` refuses an
+  ACTIVE handoff without a `## Told to the founder, not yet done` section: one `- HH:MM "<what was said>" -> <what is left>`
+  line per promise to the owner that is not kept yet, or `- none` (handoffs stamped `2026-12-26_1300Z` or later). **Your next
+  handoff, for any role, is refused until it has that section**; the message says what to add. The check reads the form of the
+  list and cannot tell whether a promise is missing from it. After a `cd` into a folder the command guard cannot read, usually
+  a shell variable (`cd "$X" && git reset --hard`), a git command that rewrites files is now refused instead of asked about:
+  send it again with the full path. No shipped test covers this refusal. Known limit, not new: with `git -C "$X"` the guard
+  takes the variable for a folder name and can let the command through, although the message names that form too. The
+  CLOSEOUT-GATE no longer asks for the same `BLOCKED:` report at every stop: one complete report stands, in later turns too,
+  until code is edited again or a verification fails. R51 in `redaction_map.yaml` now covers 15 places. No change in
+  verify_gate behaviour or in the constitution text.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.

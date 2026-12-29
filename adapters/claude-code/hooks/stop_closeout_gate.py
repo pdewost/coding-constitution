@@ -602,6 +602,7 @@ class _Ledger:
     def __init__(self):
         self.events = []
         self.last_text, self.last_text_line, self.last_prompt_line = "", -1, -1
+        self.last_report_line = -1      # the last message that held a COMPLETE `BLOCKED:` report, in any turn (founder 2026-12-28)
         self.results = {}
         self.real_use_ids = set()
         self.blob_result_ids = set()
@@ -694,6 +695,8 @@ def _read_ledger(tpath: str, opener=None):
                     for blk in blocks:
                         if blk.get("type") == "text" and isinstance(blk.get("text"), str) and blk["text"]:
                             led.last_text, led.last_text_line = blk["text"], line_no
+                            if _blocked_report(blk["text"]) == (True, []):
+                                led.last_report_line = line_no
             kept = []
             for blk in blocks:
                 kind = blk.get("type")
@@ -1754,6 +1757,7 @@ def _walk(ledger) -> "_Walk":
     outside_notes = []         # H1e (advisory): verifications that only named another project's tests
     results = ledger.results
     line_no = -1
+    reopen_line = -1           # the last code edit or FAILED verification: a report written before it no longer stands
 
     def _real_ok(tid) -> bool:
         # v0.8 S-3: a call clears (an `rm`, a browser check) only on a REAL result that is not an error; no result, or a result
@@ -1767,6 +1771,8 @@ def _walk(ledger) -> "_Walk":
         path_cwd[fp] = cwd
         window_all.append(fp)
         if fp.endswith(CODE_SUFFIXES):
+            nonlocal reopen_line
+            reopen_line = line_no
             edited_code.append(fp)
             edited_since_verify.append(fp)
 
@@ -1896,6 +1902,7 @@ def _walk(ledger) -> "_Walk":
                         verdict = "unknown"
                     if is_err or verdict == "fail":
                         last_note = "the last verification run FAILED"
+                        reopen_line = line_no
                     elif verdict == "empty":
                         last_note = "the last verification run collected/ran NO tests"
                     elif verdict != "pass":
@@ -1926,7 +1933,9 @@ def _walk(ledger) -> "_Walk":
             elif name == "mcp__Claude_Browser__computer" and ti.get("action") == "screenshot":
                 if _real_ok(tid):
                     _clear(lambda p: not p.lower().endswith(BROWSER_CLEARS))   # a screenshot is inspection; a click/type is not
-    return _Walk(edited_code, edited_since_verify, window_all, tamper_events, last_note, outside_notes, path_cwd)
+    walk = _Walk(edited_code, edited_since_verify, window_all, tamper_events, last_note, outside_notes, path_cwd)
+    walk.reopen_line = reopen_line
+    return walk
 
 
 
@@ -1985,7 +1994,8 @@ def main() -> None:
                         + (f"; receipt: {r_why}" if r_why else ""))
         elif edited_since_verify:
             sample = ", ".join(sorted(set(edited_since_verify))[:3])
-            if blocked and not missing:
+            # One complete report stands until code is edited again or a verification fails (founder 2026-12-28: no repeated report).
+            if (blocked and not missing) or ledger.last_report_line > walk.reopen_line:
                 advisories.append(
                     f"BLOCKED declared (Art. 14): {len(set(edited_since_verify))} edited file(s) left "
                     f"unverified ({sample}…); the blocker report stands in for verification this turn")

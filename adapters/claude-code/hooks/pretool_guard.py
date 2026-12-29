@@ -2324,6 +2324,12 @@ def _guard(data: dict) -> None:
             ask(f"GUARD LIMIT (H0): this command is longer than {_MAX_CHECKED_CHARS:,} characters (heredoc bodies "
                 f"excluded), too long to check within the hook's time budget. Approve only if you know what it does.")
         hit = governor_write_target(sh, str(data.get("cwd") or ""))
+        if hit and "an unknown repository" in hit:
+            # 2026-12-25: this ask stopped a session for hours, twice, with nobody at the machine.
+            # The guard cannot see the repository; the session can name it in seconds. Refuse, never ask.
+            deny("GIT FOLDER NOT NAMED (H4a): this git command writes in a folder the guard cannot read, usually a "
+                 "shell variable (cd \"$X\", git -C \"$X\"). Nothing ran. Send it again with the folder's full "
+                 "path written out, as a call of its own. If the guard then asks, that prompt is real: wait for the founder.")
         if hit:
             ask(f"GOVERNOR WRITE (H4a): this command modifies {hit}, part of the enforcement layer "
                 f"(hooks, their settings, the canonical kit, or the policy data they read). The "

@@ -89,6 +89,13 @@ CARRY_RE = re.compile(r"^\s*(?:[-*]\s+)?P(\d{1,6})\s+(CARRIED|DONE|DROPPED)\b[\s
 OWED_RE = re.compile(r"\b(?:owed|owes|owing|cards?|rulings?)\b", re.I)
 CHECKED_RE = re.compile(r"\bChecked\b[^\n]*?\b(?:[01]\d|2[0-3]):[0-5]\d\b")
 ITEM_RE = re.compile(r"^(?:[-*]|\d+[.)])\s")
+TOLD_FROM = dt.datetime(2026, 12, 26, 13, 0, tzinfo=UTC)        # founder ruling 2026-12-26: every ACTIVE handoff
+                                     # lists what the founder was told and is not done. Evidence: a trial
+                                     # promised to the founder was in no handoff and was dropped.
+TOLD_TITLE = "## Told to the founder, not yet done"
+TOLD_RE = re.compile(r"^##\s+told to the founder, not yet done\s*$", re.I)
+TOLD_NONE_RE = re.compile(r"^[-*]\s+none\.?\s*$", re.I)
+TOLD_QUOTE_RE = re.compile(r"[\"\u201c][^\"\u201c\u201d]*\w[^\"\u201c\u201d]*[\"\u201d]")
 ARCHIVE_DEPTH = 3                    # §10.3
 MAX_LIST = 10
 MAX_WARN = 6
@@ -640,6 +647,21 @@ def _carry_gaps(prev_path, opened):
     return out
 
 
+def _told_gaps(text):
+    """Problems with the list of what the founder was told and is not yet done ([] = conforming)."""
+    told = _section(text, TOLD_RE)
+    if told is None:
+        return ["missing section: %s (one `- HH:MM \"<what he was told>\" -> <what is left>` per promise, or `- none`)" % TOLD_TITLE]
+    rows = [ln for ln in told.split("\n") if ITEM_RE.match(ln)]
+    if not rows:
+        return ["%s is empty: list each promise, or write `- none`" % TOLD_TITLE]
+    nones = [ln for ln in rows if TOLD_NONE_RE.match(ln)]
+    if nones:
+        return [] if len(rows) == 1 else ["%s says none beside other rows" % TOLD_TITLE]
+    return ["Told-to-the-founder row with no HH:MM and quote of what he was told: %s" % _clean(ln, 80)
+            for ln in rows if not (CLOCK_RE.search(ln) and TOLD_QUOTE_RE.search(ln))]
+
+
 def check_file(path, now=None):
     """§10.5: problems with the handoff the closer just wrote ([] = conforming)."""
     now = _now(now)
@@ -698,6 +720,8 @@ def check_file(path, now=None):
             for ln in state.split("\n"):
                 if ln.startswith(("- ", "* ")) and not CLOCK_RE.search(ln):
                     problems.append("State at close bullet with no read time (HH:MM): %s" % _clean(ln, 80))
+        if stamp >= TOLD_FROM:
+            problems += _told_gaps(text)
         opened = _section(text, SECTIONS[2][1])
         if (opened is not None and role in CARRY_ROLES and stamp >= CARRY_FROM and sup and os.path.basename(nc) == "NEOCORTEX"
                 and os.path.basename(sup) != "none"):

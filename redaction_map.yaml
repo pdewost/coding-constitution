@@ -348,8 +348,8 @@ redactions:
     replacement: "the same file name, followed by '(private, not shipped)'"
     why: "Same class as R50. (2026-12-03)"
   - id: R51
-    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (11 sites; v0.17.0 adds one, the governed-file comment of hook_support.py; v0.18.0 adds two, a comment of handoff_resolve.py)"
-    replacement: "founder ruling <date>; in one comment of handoff_resolve.py, the incident retold without names or times"
+    pattern: "a decision-card citation (a card title, or a dated card) in comments and docstrings (15 sites; v0.17.0 adds one, the governed-file comment of hook_support.py; v0.18.0 adds two, a comment of handoff_resolve.py; v0.20.0 adds four: handoff_resolve.py, pretool_guard.py and two test files)"
+    replacement: "founder ruling <date>; in two comments of handoff_resolve.py and one of pretool_guard.py, the incident retold without names or times"
     why: "Private provenance; the rule text stays. (2026-12-03)"
   - id: R51b
     pattern: "a private log time with a card title in a resolver comment"

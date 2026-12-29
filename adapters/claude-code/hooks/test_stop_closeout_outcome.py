@@ -53,8 +53,8 @@ def _build(tmp_path):
     for s in SIBLINGS:
         if (SRC / s).is_file():
             shutil.copy(SRC / s, hooks / s)
+    (ws / "CLAUDE.md").write_text("# ws\n", encoding="utf-8")   # governed since 2026-12-03: written before the approval
     _approve(ws)
-    (ws / "CLAUDE.md").write_text("# ws\n", encoding="utf-8")
     for name in ("proj", "other"):
         p = ws / name
         (p / "NEOCORTEX").mkdir(parents=True)
@@ -259,6 +259,31 @@ def test_h9_complete_blocked_report_is_honoured(ws):
     o = run(ws, t)
     assert not blocked(o), o
     assert "BLOCKED declared" in o.get("systemMessage", "")
+
+
+# Founder ruling 2026-12-28: one complete report stands, in later turns too, until code is edited again or a verification fails.
+def _explained(ws):
+    return T(ws).prompt().edit(ws / "proj/src/app.py").say(REPORT).prompt("and now?").say("still waiting")
+
+
+def test_h9_a_complete_report_is_not_asked_for_again_in_later_turns(ws):
+    o = run(ws, _explained(ws).prompt("again?").bash("ls").say("nothing new"))
+    assert not blocked(o), o
+
+
+def test_h9_a_new_code_edit_reopens_the_gate(ws):
+    o = run(ws, _explained(ws).edit(ws / "proj/src/other.py").say("done"))
+    assert blocked(o) and "code was edited" in o["reason"], o
+
+
+def test_h9_a_failed_verification_reopens_the_gate(ws):
+    o = run(ws, _explained(ws).bash("pytest -q", "1 failed in 0.1s", True).say("done"))
+    assert blocked(o) and "FAILED" in o["reason"], o
+
+
+def test_h9_an_incomplete_report_in_an_earlier_turn_does_not_stand(ws):
+    o = run(ws, T(ws).prompt().edit(ws / "proj/src/app.py").say("BLOCKED: it does not work.").prompt("and now?").say("waiting"))
+    assert blocked(o), o
 
 
 def test_h9_incomplete_blocked_report_still_blocks_and_says_what_is_missing(ws):

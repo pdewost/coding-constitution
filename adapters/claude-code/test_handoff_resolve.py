@@ -499,6 +499,31 @@ def test_check_file_owed_open_items_need_checked_line(ws):
     assert len(msgs) == 1 and "Checked HH:MM" in msgs[0]
 
 
+def test_check_file_told_to_the_founder_list(ws):
+    """Founder ruling 2026-12-26: every ACTIVE handoff from TOLD_FROM lists what the founder was told and is not done."""
+    nc = ws / "governance" / "NEOCORTEX"
+    later = dt.datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+
+    def chk(role, stamp, body):
+        p = handoff(nc, role, stamp)
+        t = p.read_text().replace("- fact `cmd`", "- 10:05 fact `cmd`")
+        p.write_text(t.rstrip("\n") + "\n" + body)
+        return [m for m in hr.check_file(str(p), now=later) if "MANIFEST" not in m]
+
+    head = "\n## Told to the founder, not yet done\n"
+    assert chk("legacy", "2026-12-26_1259", "") == []                         # before the cut: tolerated
+    msgs = chk("absent", "2026-12-26_1300", "")                               # hit: no section
+    assert len(msgs) == 1 and "missing section" in msgs[0]
+    msgs = chk("empty", "2026-12-26_1300", head + "\nsome prose\n")           # hit: a heading alone is not a list
+    assert len(msgs) == 1 and "is empty" in msgs[0]
+    msgs = chk("mixed", "2026-12-26_1300", head + "- none\n- 10:40 \"relaunch at noon\" -> tell him\n")
+    assert len(msgs) == 1 and "none beside" in msgs[0]
+    msgs = chk("loose", "2026-12-26_1300", head + "- the relaunch\n- 10:40 the relaunch\n- \"relaunch at noon\"\n")
+    assert len(msgs) == 3 and all("HH:MM and quote" in m for m in msgs)       # neither, no quote, no time
+    assert chk("none", "2026-12-26_1300", head + "- none\n") == []            # miss
+    assert chk("good", "2026-12-26_1300", head + "- 10:40 \"relaunch at noon\" -> tell him\n  more on it\n") == []
+
+
 # --- role-status (PLAN_governance_charter_and_genesis_2026-11-19 (private, not shipped) P2a + D-5) ------------------------------------------------
 # One fixture per numbered rule; JOURNAL lines use the shapes found in the live governance JOURNAL (2026-11-19).
 
