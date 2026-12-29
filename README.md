@@ -420,6 +420,7 @@ spec/
   POLICY_CORE.md                # L1 — the enforcement policies (harness-neutral)
   NEOCORTEX_SPEC.md             # L3 — the cold-startable project-state model
   GOVERNANCE_ROLE.md            # L4 — the Governance / operational-session model (descriptive)
+  SHIP_ONE_PAGE.md              # L4 — how a project ships, on one page (descriptive)
 adapters/
   claude-code/                  # L1 adapter: hooks/ + installer + validator + self-test
                                 #   + handoff_resolve.py (cold start) + anchor_render.py (session anchor)
@@ -553,6 +554,9 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   forbidden windows in the zone of a top-level `window_timezone` key in `machine_config.yaml`; without that key it uses the
   machine's clock, as before, and a zone it does not know makes it ask. Rule R53 in `redaction_map.yaml` (3 places); R51 now
   covers 11 places, R51d 10.
+- **Release v0.19.0** (2026-12-29): how to ship, on one page. New `spec/SHIP_ONE_PAGE.md`, for any project that people use:
+  four steps (build, test and install on staging, look, go live), seven rules, and what may go on while the owner is away.
+  Descriptive, not enforced: no hook reads it. No change in hook, script or verify_gate behaviour.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.
