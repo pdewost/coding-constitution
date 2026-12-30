@@ -568,6 +568,9 @@ next change that adds a line must remove one or amend the budget, per Art. 11):
   CLOSEOUT-GATE no longer asks for the same `BLOCKED:` report at every stop: one complete report stands, in later turns too,
   until code is edited again or a verification fails. R51 in `redaction_map.yaml` now covers 15 places. No change in
   verify_gate behaviour or in the constitution text.
+- **Release v0.20.1** (2026-12-30): one sentence added to step 1 of `spec/SHIP_ONE_PAGE.md`: search the tests for every list and
+  count on a screen you change. Twice in one day a release went red because a change had made such a list or count wrong.
+  No change in hook, script or verify_gate behaviour.
 - **Constitution** — v1.0, ratified 2026-06-10 after line-by-line + adversarial review; the Independence Preamble was added
   2026-06-20 and four changes were ratified 2026-10-27 (see Reviews). **NEOCORTEX_SPEC** and **UNIVERSAL_SKILL_SPEC** state
   their own versions and ratification dates in their headers.

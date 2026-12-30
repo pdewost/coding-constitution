@@ -6,7 +6,7 @@ For any project that people use: a site, a service, an app, a tool on one comput
 
 | Step | What | Stops when |
 |---|---|---|
-| 1. Build | The change and its tests in one commit; run only the tests written or touched | one is red |
+| 1. Build | The change and its tests in one commit; run only the tests written or touched. Search the tests for every list and count on a screen you change | one is red |
 | 2. Test and install | One command: every test once, quick ones first, then the install on staging | any red: nothing is installed |
 | 3. Look | Staging answers with the tested version; a person tries what changed | it does not, or the person says stop |
 | 4. Go live | On the owner's go, which names the version: the same build, only its settings differ | the version that answers is not the one tested: put the old one back |
